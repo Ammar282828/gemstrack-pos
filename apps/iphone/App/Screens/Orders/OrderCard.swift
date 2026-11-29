@@ -23,6 +23,8 @@ struct OrderCardActions {
     var open: (OrdersWebTarget) -> Void
     /// Call or WhatsApp the customer on the order's number.
     var contact: (Order, OrderContactKind) -> Void
+    /// Print envelope (the envelope's sheet alone, `?envelope=1`), where the house prints one; nil: not offered.
+    var envelope: ((Order) -> Void)? = nil
 }
 
 /// The row's own leading edge, which the next-step row lines up under: the row's inset, the monogram, the gap.
@@ -141,6 +143,9 @@ struct OrderCardRows: View {
         Button("Print or share slip") { actions.open(.slip(order.id)) }
         Divider()
         #endif
+        if let envelope = actions.envelope {
+            Button { envelope(order) } label: { Label("Print envelope", systemImage: "envelope") }
+        }
         if canAdvance {
             Button { actions.advance(order) } label: { Label("Record an advance", systemImage: "banknote") }
         }

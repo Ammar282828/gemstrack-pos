@@ -775,6 +775,13 @@ struct OrderScreen: View {
                     slipShare = InvoicePDFTarget(path: "/api/app/pdf/order-slip/" + InvoiceFacts.encode(order.id),
                                                  fileName: "OrderSlip-\(order.id).pdf", title: "Slip \(order.id)")
                 } label: { Label("Print or share slip", systemImage: "printer") }
+                // The envelope's sheet alone, to cut and staple (lib/order-envelope.ts), where the house prints one.
+                if session.shop.orderEnvelope == true {
+                    Button {
+                        slipShare = InvoicePDFTarget(path: "/api/app/pdf/order-slip/" + InvoiceFacts.encode(order.id) + "?envelope=1",
+                                                     fileName: "Envelope-\(order.id).pdf", title: "Envelope \(order.id)")
+                    } label: { Label("Print envelope", systemImage: "envelope") }
+                }
                 Button { web = .slip(order.id) } label: { Label("View slip", systemImage: "doc.richtext") }
                 Button { notifying = true } label: { Label("Message the customer", systemImage: "message") }
                 Button { sendingToKarigar = true } label: { Label("Send to karigar", systemImage: "paperplane") }

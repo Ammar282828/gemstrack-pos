@@ -85,6 +85,9 @@ final class Session {
         /// The house's public store is Shopify and its analytics show in Website → Visitors and Live (NEXT_PUBLIC_STORE_SHOPIFY_ANALYTICS,
         /// House of Mina). Absent until the ERP sends it: the Website screens then ask the route once (ShopifySwitchHost).
         var shopifyAnalytics: Bool?
+        /// The order slip carries the envelope's sheet, and orders offer Print envelope (STORE_ORDER_ENVELOPE, Taheri).
+        /// Absent from an older answer: the descriptor's flag (`fallback`), else no.
+        var orderEnvelope: Bool?
 
         /// Before the ERP has answered (the demo, an old cached answer): nothing assumed beyond the business. Its own
         /// switches are the descriptor's `flags` (the built-ins' businesses.json, an added business's /api/app/business);
@@ -94,7 +97,7 @@ final class Session {
             return Shop(name: b.name, person: nil, takenBy: [], expenseCategories: [],
                         partnership: f?.partnership ?? false, websiteSelling: f?.websiteSelling ?? true,
                         invoiceByCustomer: f?.invoiceByCustomer ?? true, invoiceWhatsappPdf: f?.invoiceWhatsappPdf ?? true,
-                        sizeToProfile: f?.sizeToProfile ?? true, workshopStart: f?.workshopStart)
+                        sizeToProfile: f?.sizeToProfile ?? true, workshopStart: f?.workshopStart, orderEnvelope: f?.orderEnvelope)
         }
 
         static var demo: Shop {
