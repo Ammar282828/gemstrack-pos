@@ -18,6 +18,6 @@ export const shopFlags = () => ({
   invoiceWhatsappPdf: whatsAppProvider() !== null,
   sizeToProfile: STORE_SIZE_TO_PROFILE,
   workshopStart: STORE_WORKSHOP_START,
-  // The envelope's sheet after the order slip, and Print envelope alone (`?envelope=1`); off at House of Mina.
+  // The envelope's sheet after the order slip, and Print envelope beside Print slip (lib/order-envelope.ts; Taheri).
   orderEnvelope: STORE_ORDER_ENVELOPE,
 });

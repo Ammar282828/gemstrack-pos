@@ -875,7 +875,11 @@ struct OrdersHub: View {
                                                  fileName: "OrderSlip-\(id).pdf", title: "Slip \(id)")
                 } else { web = target }
             },
-            contact: { order, kind in reach(order, kind) }
+            contact: { order, kind in reach(order, kind) },
+            envelope: session.shop.orderEnvelope == true ? { order in
+                slipShare = InvoicePDFTarget(path: "/api/app/pdf/order-slip/" + InvoiceFacts.encode(order.id) + "?envelope=1",
+                                             fileName: "Envelope-\(order.id).pdf", title: "Envelope \(order.id)")
+            } : nil
         )
     }
 

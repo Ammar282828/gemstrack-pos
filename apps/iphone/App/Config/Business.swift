@@ -135,6 +135,8 @@ struct Business: Codable, Sendable, Equatable, Identifiable {
         /// The house has given its Safepay key, so invoices and orders offer a payment link (flags.paymentLinks, lib/safepay.ts).
         /// Absent from an older ERP or a built-in's file: no.
         var paymentLinks: Bool?
+        /// Print envelope beside Print slip (flags.orderEnvelope, lib/order-envelope.ts; Taheri). Absent: no.
+        var orderEnvelope: Bool?
     }
 
     /// Whether invoices and orders offer a Safepay payment link.

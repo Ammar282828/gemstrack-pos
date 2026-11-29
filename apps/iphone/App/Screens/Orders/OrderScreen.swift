@@ -775,6 +775,13 @@ struct OrderScreen: View {
                     slipShare = InvoicePDFTarget(path: "/api/app/pdf/order-slip/" + InvoiceFacts.encode(order.id),
                                                  fileName: "OrderSlip-\(order.id).pdf", title: "Slip \(order.id)")
                 } label: { Label("Print or share slip", systemImage: "printer") }
+                // The envelope's sheet alone, to cut and staple (lib/order-envelope.ts), where the house prints one.
+                if session.shop.orderEnvelope == true {
+                    Button {
+                        slipShare = InvoicePDFTarget(path: "/api/app/pdf/order-slip/" + InvoiceFacts.encode(order.id) + "?envelope=1",
+                                                     fileName: "Envelope-\(order.id).pdf", title: "Envelope \(order.id)")
+                    } label: { Label("Print envelope", systemImage: "envelope") }
+                }
                 Button { web = .slip(order.id) } label: { Label("View slip", systemImage: "doc.richtext") }
                 Button { notifying = true } label: { Label("Message the customer", systemImage: "message") }
                 Button { sendingToKarigar = true } label: { Label("Send to karigar", systemImage: "paperplane") }
@@ -1336,7 +1343,8 @@ extension OrderScreen {
     private func macGroups(_ order: Order, stage: OrderStage, owed: Double) -> [[MacAction]] {
         let input = MacOrdersMenuInput(order: order, stage: stage, invoiceOwed: owed, status: shownStatus(order),
                                        unassigned: order.items.indices.filter { !hasKarigarNow(order, $0) }.count,
-                                       isOwner: session.isOwner, role: session.role, shopName: session.shop.name)
+                                       isOwner: session.isOwner, role: session.role, shopName: session.shop.name,
+                                       envelope: session.shop.orderEnvelope == true)
         return MacOrdersMenu.groups(input, run: macRun(order, stage: stage, owed: owed))
     }
 
@@ -1349,6 +1357,7 @@ extension OrderScreen {
         r.makeInvoice = { web = .finalize(order.id) }
         r.openInvoice = { if let id = order.invoiceId, !id.isEmpty { macOpenRoute("/invoices/\(id)") } }
         r.printSlip = { web = .slip(order.id) }
+        r.printEnvelope = { macSheet = .envelope(order) }
         r.message = { macSheet = .notify(order) }
         r.sendToKarigar = { macSheet = .sendKarigar(order) }
         r.safepay = { macSheet = .safepay($0) }
