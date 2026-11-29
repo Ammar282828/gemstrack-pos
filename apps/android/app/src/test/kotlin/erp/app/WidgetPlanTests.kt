@@ -213,8 +213,8 @@ class WidgetLinkTests {
 
     @Test fun `a business's colours on the widget are its palette's`() {
         val look = link("mina").look
-        assertEquals(androidx.compose.ui.graphics.Color(0xFF8A6B42), look.accent(false))
-        assertEquals(androidx.compose.ui.graphics.Color(0xFFD3B47F), look.accent(true))
+        assertEquals(androidx.compose.ui.graphics.Color(0xFF85652A), look.accent(false))
+        assertEquals(androidx.compose.ui.graphics.Color(0xFFCFAA62), look.accent(true))
         assertTrue(look.ground(true) != look.ground(false))
     }
 }
