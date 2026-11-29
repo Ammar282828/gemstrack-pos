@@ -859,6 +859,16 @@ karigar's name is kept. Cancelled or returned sales are left as they are. No app
   bracelet options change back"): its picker offers 4.5" to 9" in quarter inches; Bracelets and a set's bracelet keep
   1.1–3.0, the scale they share with bangles (`SIZE_SCALES`, store.ts). The profile check reads 7, 7" and 7 in as one size.
 
+### Customer rename carries
+
+- **A customer's corrected name reaches their records** (2026-11-26, owner: "Once I make an order with a customer, and then I
+  realize the name is wrong and I edit the customer name in the customer base, it should also then update the name in the
+  orders because it's the same customer"). `updateCustomer` (lib/writes/people.ts, the one write for web, iPhone and Android)
+  carries a changed name to every order, invoice and repair with that `customerId`, and to the customer's khata entries
+  (`entityType` customer); a changed number replaces the old one (or an empty one) there, never a different number typed on
+  one record. Linked by id, never by matching names. One activity line says how many records changed. Before this, a rename
+  left them as written (kept from the old store, not a decision).
+
 ### Walk-ins
 
 - **A walk-in sale makes no customer** (2026-09-29; Taheri's book had 17 "Walk-in Customer" records, most left behind when the
@@ -1410,6 +1420,32 @@ taheri. Keep the old one as backup if we don't like this new one."
 - **Restored the same day** (owner: "I tried printing the order slip, but it was printing the old format, not the new format
   I gave you"): `card` again. If the slip is to change again, ask which one before flipping it.
 
+- **Every piece on the card** (2026-11-24, owner: "this one doesn't include jhumki explicitly"). ORD-000124's three pieces
+  each wrapped onto two lines, so the third became "and more pieces". A piece is now one short line — its own words, karat
+  or metal, estimated weight ("Meena Jhumki · 21K · Est. 5.52g"); when they still don't fit the type steps down (11 → 9.5 pt,
+  closer lines) before anything is cut. `drawCardOrderSlip` also takes `currency` ({ code, pkrPerUnit }) for a customer
+  abroad: amounts in whole units, a rate per gram to the cent (first used: ORD-000124 in USD at 277).
+- **Back to Mina's slip, 2026-11-28** (owner: "change taheri order slip to the same as minas across every platform
+  everywhere"): `classic` in `apphosting.taheri.yaml`, so both houses print the detailed slip. Every surface follows: the
+  web draws it, and the iPhone, iPad, Mac and Android apps print the server's (`/api/app/pdf/order-slip`). The card stays
+  in the code behind `card`.
+- **A point larger, 2026-11-28** (owner: "increase font size a little in invoice and order"): the invoice, the order PDF
+  and the order slip, both houses. The piece cell (`invoice-item-cell.ts`: name 9.4, specs 7.6, settings 7.8, breakdown
+  7.4), the table (`tableStyles(margin, { large: true })`: head 7.5, body 8.5), the totals (`large`: rows 9, total 10,
+  closing 11), the customer and details block 9, the full-width Payment History 9/8. The narrow table beside the totals
+  keeps 6.5/7: its columns are measured to fit and larger it cuts the notes. Repair receipts and reports unchanged.
+
+- **The envelope's sheet** (2026-11-28, owner: "when we print the order slip, it also prints all of the important details on
+  another paper … so we can then just fold it and staple it onto the envelope"; "the paper envelope is h4.5xw3.5 inches";
+  "All the important details, the advance amounts, the remaining payments, the estimates, the advance, the rates, the sizes,
+  the items, the if there's any special instructions. I want all of it on there"; "Also allow for separate printing of this
+  if needed"). A page after whichever slip the house prints (`STORE_ORDER_ENVELOPE`, on in code, "0" for House of Mina): on
+  A5, its words in a box the envelope's size (3.5 × 4.5 in, 88.9 × 114.3 mm) in the top-left corner with dashed cut lines
+  on its two inner edges. Order number, customer and number; taken, ready-by and who took it; estimate, advance (each, with
+  date and method, when several), gold taken in exchange, balance, rates; every piece in full (what it is, metal and karat,
+  estimated weight, size, reference, diamonds, stones, stone weight, finish, bench notes, its own estimate, sample); the
+  order's instructions. 10 pt stepping down to 6; past that it says to staple the whole page. **Print envelope** prints it
+  alone (order page ⋯ and the Orders card menu; `/api/app/pdf/order-slip/<id>?envelope=1` for the apps). `lib/order-envelope.ts`.
 ### Shop outage
 
 - **.shop outage 2026-09-24 ~16:18 UTC:** GMO Registry answered NXDOMAIN for every .shop domain (taheri.shop, pos., links.).

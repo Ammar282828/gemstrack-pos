@@ -142,7 +142,7 @@ One line each; the text is in `docs/decisions.md` and `docs/features/`. Add a ne
 - [Offline](docs/decisions.md#offline) — the iPad takes orders, sales and payments with no connection: queued on the phone, sent oldest first when back, dated by the tap (`clientAt`), never twice (request names kept 60 days); deletes/refunds need a connection
 - [Order actions gate](docs/decisions.md#order-actions-gate) — it moves money
 - [Wastage in grams](docs/decisions.md#wastage-in-grams) — on the final bill only: off the order slip and the order PDF since 2026-11-14
-- [Card order slip](docs/decisions.md#card-order-slip) — Taheri prints the shop's card on A5 (`lib/order-card-slip.ts`, Futura, the logo, every contact's name and number at the foot; reverted and restored 2026-11-18); `NEXT_PUBLIC_STORE_ORDER_SLIP=classic` brings back the detailed slip
+- [Card order slip](docs/decisions.md#card-order-slip) — both houses print Mina's detailed slip since 2026-11-28 (`NEXT_PUBLIC_STORE_ORDER_SLIP=classic`); the A5 shop card (`lib/order-card-slip.ts`) kept behind `card`; invoice, order PDF and slip a point larger (`large` in `pdf-chrome.ts`); an envelope's sheet after either slip: the order in full, money included, in a 3.5 × 4.5 in box to cut and staple, and Print envelope alone (`lib/order-envelope.ts`, `STORE_ORDER_ENVELOPE`, Taheri; 2026-11-28)
 - [To collect](docs/decisions.md#to-collect) — `/collect`: who still owes on an invoice or a completed uninvoiced order (never the khata's own entries), grouped or sorted by Taken by; filters combine, Taken by (several people) first, then bill, age, paid, search; owners only (`lib/collect.ts`)
 - [Repairs](docs/decisions.md#repairs) — a ticket of many pieces; In the shop → Ready → Collected; money to Extra revenue
 - [Invoice pages](docs/decisions.md#invoice-pages) — the viewer never touches the cart; `/cart` redirects; `/view-invoice/<id>` is the customer's
@@ -161,6 +161,7 @@ One line each; the text is in `docs/decisions.md` and `docs/features/`. Add a ne
 - [Advance method](docs/decisions.md#advance-method) — `.nullish()`, `onInvalid` toasts
 - [Exchange line](docs/decisions.md#exchange-line) — what + amount
 - [Sizes to the profile](docs/decisions.md#sizes-to-the-profile) — order sizes, offered once
+- [Customer rename carries](docs/decisions.md#customer-rename-carries) — a renamed customer's name (and changed number) reaches their orders, invoices, repairs and khata by `customerId` (`carryCustomer`, 2026-11-26)
 - [Walk-ins](docs/decisions.md#walk-ins) — `lib/walk-in.ts`; one walk-in row everywhere
 - [Saves are one trip](docs/decisions.md#saves-are-one-trip) — one commit per save; photos in `order_photos`; several reference photos per piece (`extraPhotos`, one doc each, the first stays in the old field), opened full screen
 
