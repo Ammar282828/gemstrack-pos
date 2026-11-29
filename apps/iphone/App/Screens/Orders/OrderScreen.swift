@@ -1343,7 +1343,8 @@ extension OrderScreen {
     private func macGroups(_ order: Order, stage: OrderStage, owed: Double) -> [[MacAction]] {
         let input = MacOrdersMenuInput(order: order, stage: stage, invoiceOwed: owed, status: shownStatus(order),
                                        unassigned: order.items.indices.filter { !hasKarigarNow(order, $0) }.count,
-                                       isOwner: session.isOwner, role: session.role, shopName: session.shop.name)
+                                       isOwner: session.isOwner, role: session.role, shopName: session.shop.name,
+                                       envelope: session.shop.orderEnvelope == true)
         return MacOrdersMenu.groups(input, run: macRun(order, stage: stage, owed: owed))
     }
 
@@ -1356,6 +1357,7 @@ extension OrderScreen {
         r.makeInvoice = { web = .finalize(order.id) }
         r.openInvoice = { if let id = order.invoiceId, !id.isEmpty { macOpenRoute("/invoices/\(id)") } }
         r.printSlip = { web = .slip(order.id) }
+        r.printEnvelope = { macSheet = .envelope(order) }
         r.message = { macSheet = .notify(order) }
         r.sendToKarigar = { macSheet = .sendKarigar(order) }
         r.safepay = { macSheet = .safepay($0) }

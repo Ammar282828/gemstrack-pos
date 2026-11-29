@@ -86,3 +86,4 @@ app archived for TestFlight's "Shop" group, and the iPhone app built beside it a
 - 2026-11-20: ERP 2.8.8 — Posts: tell the AI what to change in a piece's caption (shorter, call it bridal, the stones are amethyst); Rewrite with AI keeps the house's caption layout.
 - 2026-11-24: ERP 2.8.9 — Settings › Connect an AI says which AI each key is locked to (a key works with one AI only).
 - 2026-11-29: ERP 2.9.0 — Print envelope on an order (its Share menu) and on the Orders card's menu: the envelope's sheet alone, to cut and staple (Taheri).
+- 2026-11-29: On the Mac, Print Envelope… sits beside Print Slip… in the Order menu, the right-click menu and an order window's More menu (Taheri), not only in its Share menu: the Mac's Orders place has no order cards, so 2.9.0's card menu never reached it.

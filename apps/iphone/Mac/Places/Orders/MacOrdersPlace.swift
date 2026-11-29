@@ -265,7 +265,8 @@ struct MacOrdersPlace: View {
         let input = MacOrdersMenuInput(order: order, stage: stage, invoiceOwed: invoiceOwed,
                                        status: localStatus[order.id] ?? order.status.rawValue,
                                        unassigned: pieceCounts(order.items).unassigned,
-                                       isOwner: session.isOwner, role: session.role, shopName: session.shop.name)
+                                       isOwner: session.isOwner, role: session.role, shopName: session.shop.name,
+                                       envelope: session.shop.orderEnvelope == true)
         return MacOrdersMenu.groups(input, run: run(order, stage: stage, invoiceOwed: invoiceOwed))
     }
 
@@ -278,6 +279,7 @@ struct MacOrdersPlace: View {
         r.makeInvoice = { open(.finalize(order.id)) }
         r.openInvoice = { if let id = order.invoiceId, !id.isEmpty { openRoute("/invoices/\(id)") } }
         r.printSlip = { open(.slip(order.id)) }
+        r.printEnvelope = { sheet = .envelope(order) }
         r.message = { sheet = .notify(order) }
         r.sendToKarigar = { sheet = .sendKarigar(order) }
         r.safepay = { sheet = .safepay($0) }

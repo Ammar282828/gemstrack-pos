@@ -22,6 +22,8 @@ struct MacOrdersMenuInput {
     var role = "none"
     /// The shop's name, for the message WhatsApp Chat and Message open with ("… is ready at Taheri").
     var shopName = ""
+    /// The house prints the envelope's sheet (flags.orderEnvelope, lib/order-envelope.ts; Taheri): Print Envelope is offered.
+    var envelope = false
 }
 
 /// What each action does, bound to the order by whoever builds it.
@@ -33,6 +35,7 @@ struct MacOrdersMenuRun {
     var makeInvoice: () -> Void = {}
     var openInvoice: () -> Void = {}
     var printSlip: () -> Void = {}
+    var printEnvelope: () -> Void = {}
     var message: () -> Void = {}
     var sendToKarigar: () -> Void = {}
     /// The house's Safepay link for what is owed (SafepayLinkSheet), asked for with its request.
@@ -131,6 +134,10 @@ enum MacOrdersMenu {
         var out: [MacAction] = []
         out.append(MacAction("Print Slip\u{2026}", symbol: "printer", shortcut: KeyboardShortcut("p", modifiers: .command),
                              enabled: o != nil, id: "slip", perform: r.printSlip))
+        // The envelope's sheet alone, to cut and staple (owner 2026-11-28), where the house prints one; beside the slip.
+        if i.envelope {
+            out.append(MacAction("Print Envelope\u{2026}", symbol: "envelope", enabled: o != nil, id: "envelope", perform: r.printEnvelope))
+        }
         out.append(MacAction("Message the Customer\u{2026}", symbol: "message", enabled: o != nil, id: "message", perform: r.message))
         out.append(MacAction("Send to Karigar\u{2026}", symbol: "paperplane", enabled: o != nil, id: "sendToKarigar", perform: r.sendToKarigar))
         // Owners and the counter: a card payment link for what is owed, the money recorded by the ERP when it is paid.

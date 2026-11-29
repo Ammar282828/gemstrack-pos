@@ -23,6 +23,8 @@ enum MacOrdersSheet: Identifiable {
     case orderPDF(Order)
     /// A Safepay payment link for what is owed.
     case safepay(SafepayLinkRequest)
+    /// The envelope's sheet alone (`/api/app/pdf/order-slip/<id>?envelope=1`), to print, save or share.
+    case envelope(Order)
 
     var id: String {
         switch self {
@@ -38,6 +40,7 @@ enum MacOrdersSheet: Identifiable {
         case .sendPDF(let o): return "send-pdf-" + o.id
         case .orderPDF(let o): return "order-pdf-" + o.id
         case .safepay(let r): return "safepay-" + r.id
+        case .envelope(let o): return "envelope-" + o.id
         }
     }
 }
@@ -102,6 +105,9 @@ struct MacOrdersSheetContent: View {
             MacInvoicePDFSheet(target: InvoicePDFTarget(path: doc.pdfPath, fileName: doc.fileName, title: o.id))
         case .safepay(let r):
             SafepayLinkSheet(request: r)
+        case .envelope(let o):
+            MacInvoicePDFSheet(target: InvoicePDFTarget(path: "/api/app/pdf/order-slip/" + InvoiceFacts.encode(o.id) + "?envelope=1",
+                                                        fileName: "Envelope-\(o.id).pdf", title: "Envelope \(o.id)"))
         }
     }
 }
