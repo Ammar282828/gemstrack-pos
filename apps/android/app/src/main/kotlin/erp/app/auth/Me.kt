@@ -66,6 +66,8 @@ data class Shop(
      * Null until the ERP has said: the Website screens then ask the route once (ShopifySwitchHost).
      */
     val shopifyAnalytics: Boolean? = null,
+    /** The order page offers Print envelope, the envelope's sheet alone (STORE_ORDER_ENVELOPE; Taheri, not House of Mina). */
+    val orderEnvelope: Boolean = false,
 ) {
     fun toMap(): Map<String, Any?> = buildMap {
         put("name", name)
@@ -78,6 +80,7 @@ data class Shop(
         put("invoiceWhatsappPdf", invoiceWhatsappPdf)
         put("sizeToProfile", sizeToProfile)
         shopifyAnalytics?.let { put("shopifyAnalytics", it) }
+        put("orderEnvelope", orderEnvelope)
     }
 
     companion object {
@@ -87,6 +90,7 @@ data class Shop(
             return Shop(
                 name = if (mina) "MINA" else "TAHERI", person = null, takenBy = emptyList(), expenseCategories = emptyList(),
                 partnership = mina, websiteSelling = !mina, invoiceByCustomer = !mina, invoiceWhatsappPdf = !mina, sizeToProfile = !mina,
+                orderEnvelope = !mina,
             )
         }
 
@@ -98,6 +102,7 @@ data class Shop(
                 partnership = f?.partnership ?: false, websiteSelling = f?.websiteSelling ?: true,
                 invoiceByCustomer = f?.invoiceByCustomer ?: true, invoiceWhatsappPdf = f?.invoiceWhatsappPdf ?: true,
                 sizeToProfile = f?.sizeToProfile ?: true,
+                orderEnvelope = f?.orderEnvelope ?: true,
             )
         }
 
@@ -128,6 +133,7 @@ data class Shop(
                 invoiceWhatsappPdf = m["invoiceWhatsappPdf"] as? Boolean ?: f.invoiceWhatsappPdf,
                 sizeToProfile = m["sizeToProfile"] as? Boolean ?: f.sizeToProfile,
                 shopifyAnalytics = m["shopifyAnalytics"] as? Boolean,
+                orderEnvelope = m["orderEnvelope"] as? Boolean ?: f.orderEnvelope,
             )
         }
     }

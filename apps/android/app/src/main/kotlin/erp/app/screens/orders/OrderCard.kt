@@ -85,6 +85,8 @@ class OrderCardActions(
     val print: (Order) -> Unit = {},
     /** Whether that order's slip is being drawn now (read inside the print button, so a row recomposes alone). */
     val printing: (Order) -> Boolean = { false },
+    /** Print envelope: the envelope's sheet alone to the share sheet; null where the house has no envelope (House of Mina). */
+    val envelope: ((Order) -> Unit)? = null,
 )
 
 @OptIn(ExperimentalFoundationApi::class)
@@ -182,6 +184,7 @@ fun OrderCard(
                         MenuItem("Call", Symbols.Call) { menu = false; actions.contact(order, OrderContactKind.call) }
                         MenuItem("WhatsApp", Symbols.Chat) { menu = false; actions.contact(order, OrderContactKind.whatsApp) }
                     }
+                    actions.envelope?.let { env -> MenuItem("Print envelope", Symbols.Print) { menu = false; env(order) } }
                     MenuItem("Open in the ERP", Symbols.Public) { menu = false; actions.open(OrderPaths.orderPage(order.id)) }
                 }
             }

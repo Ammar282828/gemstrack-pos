@@ -44,6 +44,10 @@ val NewOrderRoutes: List<ScreenRoute> = listOf(
         matches = { NewOrderLogic.slipId(it) != null },
         make = { path -> OrderSlipScreen(NewOrderLogic.slipId(path) ?: "") },
     ),
+    ScreenRoute(
+        matches = { NewOrderLogic.envelopeId(it) != null },
+        make = { path -> OrderSlipScreen(NewOrderLogic.envelopeId(path) ?: "", envelope = true) },
+    ),
 )
 
 /**
@@ -51,10 +55,11 @@ val NewOrderRoutes: List<ScreenRoute> = listOf(
  * from the phone: "OrderSlip-<id>.pdf". Staff get their browser's slip, without the owner's notes.
  */
 @Composable
-private fun OrderSlipScreen(id: String) {
+private fun OrderSlipScreen(id: String, envelope: Boolean = false) {
     val navigator = LocalNavigator.current
-    ScreenTitle("Slip $id")
-    InvoicePdfDialog(slipTarget(id), onDismiss = { navigator.back() })
+    val target = if (envelope) envelopeTarget(id) else slipTarget(id)
+    ScreenTitle(target.title)
+    InvoicePdfDialog(target, onDismiss = { navigator.back() })
 }
 
 internal fun slipTarget(id: String): InvoicePdfTarget =
@@ -62,6 +67,14 @@ internal fun slipTarget(id: String): InvoicePdfTarget =
         path = "/api/app/pdf/order-slip/" + java.net.URLEncoder.encode(id, "UTF-8").replace("+", "%20"),
         fileName = "OrderSlip-$id.pdf",
         title = "Slip $id",
+    )
+
+/** The envelope's sheet alone, the order in full in a 3.5 × 4.5 in box to cut and staple (the web's Print envelope). */
+internal fun envelopeTarget(id: String): InvoicePdfTarget =
+    InvoicePdfTarget(
+        path = slipTarget(id).path + "?envelope=1",
+        fileName = "OrderEnvelope-$id.pdf",
+        title = "Envelope $id",
     )
 
 /**

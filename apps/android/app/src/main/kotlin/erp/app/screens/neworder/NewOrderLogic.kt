@@ -330,6 +330,9 @@ object NewOrderLogic {
     /** "/orders/<id>/slip" → the id. */
     fun slipId(path: String): String? = between(path, "/slip")
 
+    /** "/orders/<id>/envelope": the envelope's sheet alone (Print envelope). */
+    fun envelopeId(path: String): String? = between(path, "/envelope")
+
     private fun between(path: String, tail: String): String? {
         val bare = path.substringBefore('?')
         if (!bare.startsWith("/orders/") || !bare.endsWith(tail)) return null

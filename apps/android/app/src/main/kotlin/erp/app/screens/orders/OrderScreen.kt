@@ -2,6 +2,7 @@ package erp.app.screens.orders
 
 import erp.app.ui.BusyLabel
 import erp.app.screens.voice.voiceClearance
+import erp.app.screens.neworder.envelopeTarget
 import erp.app.screens.neworder.slipTarget
 import erp.app.ui.SegmentedColumn
 import erp.app.ui.ledgerRow
@@ -271,6 +272,9 @@ private fun Detail(shelfOrder: Order) {
             onFinalize = { navigator.open(OrderPaths.finalize(order.id)) },
             onSlip = { slipTarget(order.id).let { quick.share(it.path, it.fileName, it.title) } },
             onViewSlip = { navigator.open(OrderPaths.slip(order.id)) },
+            onEnvelope = if (session.shop.orderEnvelope) {
+                { envelopeTarget(order.id).let { quick.share(it.path, it.fileName, it.title) } }
+            } else null,
             onMessage = { notifying = true },
             onSendToKarigar = { sendingToKarigar = true },
             safepayAsk = if (role == "owner" || role == "staff") erp.app.screens.invoices.SafepayRequests.forOrder(
@@ -783,6 +787,7 @@ private fun MoreMenu(
     onFinalize: () -> Unit,
     onSlip: () -> Unit,
     onViewSlip: () -> Unit,
+    onEnvelope: (() -> Unit)?,
     onMessage: () -> Unit,
     onSendToKarigar: () -> Unit,
     safepayAsk: erp.app.screens.invoices.SafepayRequest?,
@@ -834,6 +839,8 @@ private fun MoreMenu(
         // The workshop slip: straight to the share sheet (Print, WhatsApp, Files); View slip opens it for looking.
         item("Print or share slip", Symbols.Print, onClick = onSlip)()
         item("View slip", Symbols.PictureAsPdf, onClick = onViewSlip)()
+        // The envelope's sheet alone, straight to the share sheet like the slip (Taheri; off where the house has no envelope).
+        if (onEnvelope != null) item("Print envelope", Symbols.Print, onClick = onEnvelope)()
         item("Message the customer", Symbols.Chat, onClick = onMessage)()
         item("Send to karigar", Symbols.Send, onClick = onSendToKarigar)()
         // A card payment link for what is owed (owners and the counter); the ERP records the money when it is paid.

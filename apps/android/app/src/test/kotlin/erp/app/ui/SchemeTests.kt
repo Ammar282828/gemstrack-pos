@@ -27,9 +27,12 @@ class SchemeTests {
     private fun hue(c: Color) = Hct.fromInt(c.toArgb()).hue
 
     @Test fun theSeedIsTheBusinessColourThatCarriesAHue() {
-        assertEquals(0xFF8A6B42.toInt(), ErpScheme.seedOf(taheri))
-        // Mina's light accent is a maroon at tone 10, which TonalSpot would draw as brown: the pink is the seed.
-        assertEquals(0xFFEBA9B3.toInt(), ErpScheme.seedOf(mina))
+        // Each house's light accent since the palette re-cut (2026-11-20): both carry a hue (tone 25 and up).
+        assertEquals(0xFF85652A.toInt(), ErpScheme.seedOf(taheri))
+        assertEquals(0xFF8B1E2D.toInt(), ErpScheme.seedOf(mina))
+        // A light accent too dark to carry a hue gives way to the dark one.
+        val nearBlack = Business.Palette(mina.light.copy(accent = "#1A0508"), mina.dark)
+        assertEquals(0xFFE8A5AE.toInt(), ErpScheme.seedOf(nearBlack))
         assertEquals(ErpScheme.FallbackSeed, ErpScheme.seedOf(null))
     }
 

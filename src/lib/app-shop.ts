@@ -5,7 +5,7 @@
  */
 import {
   STORE_PARTNERSHIP, STORE_WEBSITE_SELLING, STORE_INVOICE_BY_CUSTOMER,
-  STORE_SIZE_TO_PROFILE, STORE_WORKSHOP_START,
+  STORE_SIZE_TO_PROFILE, STORE_WORKSHOP_START, STORE_ORDER_ENVELOPE,
 } from '@/lib/store-config';
 import { whatsAppProvider } from '@/lib/whatsapp';
 
@@ -18,4 +18,6 @@ export const shopFlags = () => ({
   invoiceWhatsappPdf: whatsAppProvider() !== null,
   sizeToProfile: STORE_SIZE_TO_PROFILE,
   workshopStart: STORE_WORKSHOP_START,
+  // The envelope's sheet after the order slip, and Print envelope alone (`?envelope=1`); off at House of Mina.
+  orderEnvelope: STORE_ORDER_ENVELOPE,
 });

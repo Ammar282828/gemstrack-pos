@@ -67,6 +67,7 @@ import erp.app.data.LocalBook
 import erp.app.data.OnlineInbox
 import erp.app.data.ErpApi
 import erp.app.data.rememberOffMain
+import erp.app.screens.neworder.envelopeTarget
 import erp.app.screens.neworder.slipTarget
 import erp.app.data.rememberShelfStatus
 import erp.app.nav.LocalNavigator
@@ -240,7 +241,7 @@ fun OrdersHub(shopify: Boolean = false) {
     val applyStatus by rememberUpdatedState { order: Order, status: String -> setStatus(order, status) }
     val currentNavigator by rememberUpdatedState(navigator)
     val currentContext by rememberUpdatedState(context)
-    val actions = remember(quick) {
+    val actions = remember(quick, session.shop.orderEnvelope) {
         OrderCardActions(
             advance = { advancing = it },
             markReady = { applyStatus(it, "Completed") },
@@ -265,6 +266,10 @@ fun OrdersHub(shopify: Boolean = false) {
                 slipTarget(order.id).let { quick.share(it.path, it.fileName, it.title) }
             },
             printing = { order -> quick.preparing && printingId == order.id },
+            envelope = if (session.shop.orderEnvelope) { order ->
+                printingId = order.id
+                envelopeTarget(order.id).let { quick.share(it.path, it.fileName, it.title) }
+            } else null,
         )
     }
 

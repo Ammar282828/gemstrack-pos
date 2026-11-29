@@ -92,6 +92,8 @@ data class Business(
         val workshopStart: String?,
         /** The house has given its Safepay key: invoices and orders offer a payment link (flags.paymentLinks, lib/safepay.ts). Absent: no. */
         val paymentLinks: Boolean? = null,
+        /** The order page offers Print envelope (flags.orderEnvelope, STORE_ORDER_ENVELOPE). Absent: Taheri's, yes. */
+        val orderEnvelope: Boolean? = null,
     )
 
     /** Whether invoices and orders offer a Safepay payment link. */
@@ -172,6 +174,7 @@ data class Business(
                     f.sizeToProfile?.let { put("sizeToProfile", it) }
                     f.workshopStart?.let { put("workshopStart", it) }
                     f.paymentLinks?.let { put("paymentLinks", it) }
+                    f.orderEnvelope?.let { put("orderEnvelope", it) }
                 },
             )
         }
@@ -227,7 +230,7 @@ data class Business(
                     Flags(
                         f["partnership"] as? Boolean, f["websiteSelling"] as? Boolean, f["invoiceByCustomer"] as? Boolean,
                         f["invoiceWhatsappPdf"] as? Boolean, f["sizeToProfile"] as? Boolean, f["workshopStart"] as? String,
-                        f["paymentLinks"] as? Boolean,
+                        f["paymentLinks"] as? Boolean, f["orderEnvelope"] as? Boolean,
                     )
                 },
                 minBuild = (m["minBuild"] as? Number)?.toInt(),

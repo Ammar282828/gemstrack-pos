@@ -81,6 +81,9 @@ object OrderPaths {
     /** The workshop slip, native: drawn on the ERP's server by the one builder (lib/order-slip-pdf.ts), shown here and printed or shared from the share sheet. */
     fun slip(id: String) = "/orders/${piece(id)}/slip"
 
+    /** The envelope's sheet alone (NewOrderRoutes' envelopeTarget). */
+    fun envelope(id: String) = "/orders/${piece(id)}/envelope"
+
     /** Finalize & invoice, native (OrderFinalizeScreen; the web's page reads ?do=finalize for the same dialog). */
     fun finalize(id: String) = "/orders/${piece(id)}/finalize"
 

@@ -30,7 +30,7 @@ object ErpScheme {
 
     /**
      * The one colour a business's schemes grow from, light and dark alike. Its light accent, unless that is too dark to
-     * carry a hue (Mina's maroon sits at tone 10, where TonalSpot would draw brown): then its dark accent, the pink.
+     * carry a hue (below tone 25, where TonalSpot would draw brown): then its dark accent.
      */
     fun seedOf(palette: Business.Palette?): Int {
         if (palette == null) return FallbackSeed
