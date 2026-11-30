@@ -40,7 +40,11 @@ export function orderFlowKind(o: ShopifyOrderLike, now = Date.now()): OrderFlowK
   if (o.cancelled_at) return null;
   // Already seen to (owner, 2026-11-02: "only … orders that haven't been catered to by me or whatomation"): the shop
   // and Whatomation tag an order Confirm once the customer has confirmed it.
-  if (String(o.tags || '').split(',').some(t => t.trim().toLowerCase() === 'confirm')) return null;
+  const tags = String(o.tags || '').split(',').map(t => t.trim().toLowerCase());
+  if (tags.includes('confirm')) return null;
+  // An ERP order sent to Shopify (push/from-order) is the shop's own customer: never messaged as a web order, from
+  // any path (the notice checks too, the 10-minute sweep did not).
+  if (tags.some(t => t === 'pos-order' || t === 'pos-import' || t.startsWith('pos-order-') || t.startsWith('pos-inv-'))) return null;
   if (!(Number(o.total_price) > 0)) return null;
   const placed = Date.parse(String(o.created_at || ''));
   if (!Number.isFinite(placed) || now - placed > 2 * 24 * 3600 * 1000) return null;

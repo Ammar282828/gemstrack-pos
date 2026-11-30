@@ -85,6 +85,13 @@ describe('a new web order arrives on its own', () => {
     expect(store.invoices.size).toBe(0);
   });
 
+  it('never imports an ERP order sent to Shopify, by Sync or the pull either, even before its id is linked', async () => {
+    const sent = order({ tags: 'pos-order, courier, pos-order-ORD-000198', note: 'POS order ORD-000198' });
+    expect(await importShopifyOrder(sent)).toBe(false);
+    expect(await importShopifyOrder(sent, { force: true })).toBe(false);
+    expect(store.invoices.size).toBe(0);
+  });
+
   it('is not imported without the notice asking (the mirror script), nor below the cutoff', async () => {
     expect(await mirrorShopifyOrderById('s', 't', '7445131428120')).toMatchObject({ skipped: 'not-imported' });
     store.shopify = order({ order_number: 1300 });

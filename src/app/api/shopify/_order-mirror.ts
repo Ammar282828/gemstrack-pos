@@ -50,7 +50,10 @@ export const SINCE_ORDER_NUMBER = 1381;
  *   this Shopify order id, and no earlier CSV import of `#<n>`.
  * Returns whether it wrote.
  */
-export async function importShopifyOrder(order: { id: number | string; order_number?: number | string }, opts: { force?: boolean } = {}): Promise<boolean> {
+export async function importShopifyOrder(order: { id: number | string; order_number?: number | string; tags?: string | string[] | null }, opts: { force?: boolean } = {}): Promise<boolean> {
+  // An ERP order sent to Shopify (tagged pos-order) is already the ERP's record: never import it back as
+  // SHOPIFY-<n>, from any path (the notice, the sweep, Sync, the pull), even before its id is written back.
+  if (isPosPushedOrder(order)) return false;
   const invoices = adminDb.collection('invoices');
   // A house with the Shopify section takes a new web order as an ORDER (made to order, then Finalize & invoice); one the ERP
   // already has as an order or as an invoice (history) is left alone: the pull never rewrites what the shop has.

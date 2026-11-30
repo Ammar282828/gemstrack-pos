@@ -26,6 +26,8 @@ describe('which flow an order gets', () => {
     expect(orderFlowKind(order({ cancelled_at: '2026-10-30T09:00:00Z' }), NOW)).toBeNull();
     // Confirmed already, by the shop or Whatomation.
     expect(orderFlowKind(order({ tags: 'TCS, Confirm' }), NOW)).toBeNull();
+    // An ERP order sent to Shopify, even one that looks like a web order.
+    expect(orderFlowKind(order({ tags: 'pos-order, courier, pos-order-ORD-000198' }), NOW)).toBeNull();
     expect(orderFlowKind(order({ total_price: '0.0', payment_gateway_names: [] }), NOW)).toBeNull();
     expect(orderFlowKind(order({ created_at: '2026-10-20T08:00:00Z' }), NOW)).toBeNull();
     expect(orderFlowKind(order({ payment_gateway_names: ['Safepay Checkout Onsite'], financial_status: 'pending' }), NOW)).toBeNull();
