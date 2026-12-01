@@ -19,7 +19,7 @@ import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useAppStore, Invoice as InvoiceType, PAYMENT_TYPES, PaymentType } from '@/lib/store';
 import { useAppReady } from '@/hooks/use-store';
-import { describeMetal, describeSettings, describeDelivery, describePlating } from '@/lib/materials';
+import { describeMetal, describeSettings, describeDelivery, describePlating, metalLabel } from '@/lib/materials';
 import { categorySingular } from '@/lib/categories';
 import { STORE_CONFIG, storeLinksUrl, STORE_LOGO_URL, STORE_INVOICE_BY_CUSTOMER } from '@/lib/store-config';
 import { doc as fsDoc, getDoc as fsGetDoc, setDoc as fsSetDoc } from 'firebase/firestore';
@@ -532,9 +532,9 @@ export function InvoiceViewer({ invoiceId }: { invoiceId: string }) {
                         if (stockSku(item.sku)) spec.push(['SKU', item.sku]);
 
                         const costs: [string, number][] = [];
-                        if ((item.metalCost ?? 0) > 0) costs.push(['Metal', item.metalCost]);
+                        if ((item.metalCost ?? 0) > 0) costs.push([metalLabel(item.metalType) || 'Metal', item.metalCost]);
                         if ((item.wastageCost ?? 0) > 0) costs.push([`Wastage (${item.wastagePercentage}%)`, item.wastageCost]);
-                        if ((item.makingCharges ?? 0) > 0) costs.push(['Making', item.makingCharges]);
+                        if ((item.makingCharges ?? 0) > 0) costs.push([item.makingLabel?.trim() || 'Making', item.makingCharges]);
                         if ((item.diamondChargesIfAny ?? 0) > 0) costs.push(['Diamonds', item.diamondChargesIfAny]);
                         if ((item.stoneChargesIfAny ?? 0) > 0) costs.push(['Stones', item.stoneChargesIfAny]);
                         if ((item.miscChargesIfAny ?? 0) > 0) costs.push(['Misc', item.miscChargesIfAny]);

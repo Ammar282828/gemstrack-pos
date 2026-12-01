@@ -474,6 +474,8 @@ export interface InvoiceItem {
   wastageCost: number;
   wastagePercentage: number;
   makingCharges: number;
+  /** What the bill calls the making line ("Silver + Making"); absent: "Making". */
+  makingLabel?: string;
   diamondChargesIfAny: number;
   stoneChargesIfAny: number;
   miscChargesIfAny: number;
