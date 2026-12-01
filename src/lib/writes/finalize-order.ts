@@ -74,6 +74,9 @@ export function invoiceFromOrder(
       wastageCost: itemCosts.wastageCost,
       wastagePercentage: itemCosts.wastagePercentage,
       makingCharges: itemCosts.makingCharges,
+      // The making line's own name on the piece ("Silver + Making"), carried to the bill.
+      ...(typeof (originalItem as { makingLabel?: string }).makingLabel === 'string' && (originalItem as { makingLabel?: string }).makingLabel!.trim()
+        && { makingLabel: (originalItem as { makingLabel?: string }).makingLabel!.trim() }),
       diamondChargesIfAny: itemCosts.diamondCharges,
       stoneChargesIfAny: itemCosts.stoneCharges,
       miscChargesIfAny: 0,
