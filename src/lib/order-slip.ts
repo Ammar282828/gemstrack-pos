@@ -37,7 +37,7 @@ export function buildOrderItemBlocks(order: Order): ItemBlock[] {
     // description of it moves to the line below.
     const catName =
       categorySingular(item.itemCategory) || staticCategories.find(c => c.id === item.itemCategory)?.title || '';
-    const metalName = describeMetal(item.metalType, item.karat);
+    const metalName = describeMetal(item.metalType, item.karat, item.silverWithGold);
     // No wastage on the slip (the owner, 2026-11-14: "DO NOT WRITE WASTAGE IN THE ORDER SLIP. THERE IS NO NEED FOR THAT
     // HERE. ONLY IN FINAL BILL"): the final bill alone prints it, in grams.
     const metalPart = item.isManualPrice

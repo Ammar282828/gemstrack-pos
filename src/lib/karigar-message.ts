@@ -36,7 +36,7 @@ export function pieceText(order: Order, index: number): string {
   if (description && description.toLowerCase() !== name.toLowerCase()) lines.push(description);
   // The metal and its karat, and the weight to make it to (owner, 2026-11-03: "send metal weight just not wastage,
   // send karat also"). Never the wastage.
-  const metal = describeMetal(item.metalType, item.karat);
+  const metal = describeMetal(item.metalType, item.karat, item.silverWithGold);
   if (metal) lines.push(`Metal: ${metal}`);
   const weight = Number(item.estimatedWeightG) || 0;
   if (weight > 0) lines.push(`Weight: ${weight % 1 === 0 ? weight : weight.toFixed(2)}g`);

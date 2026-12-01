@@ -14,7 +14,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 import { DollarSign, Diamond, FileText, Gem, Loader2, Percent, Weight } from 'lucide-react';
 import { useAppStore, type KaratValue, type Order, PAYMENT_TYPES } from '@/lib/store';
-import { METAL_TYPES as metalTypeValues } from '@/lib/materials';
+import { METAL_TYPES as metalTypeValues, makingName } from '@/lib/materials';
 import { useToast } from '@/hooks/use-toast';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
@@ -266,7 +266,7 @@ export const FinalizeOrderDialog: React.FC<{
                                                 )}
                                                 {takesWastageAndMaking(metal) && (
                                                   <FormField control={form.control} name={`items.${index}.finalMakingCharges`} render={({ field }) => (
-                                                      <FormItem><FormLabel className="flex items-center"><Gem className="mr-2 h-4"/>Making (PKR)</FormLabel><FormControl><AmountInput maxDecimals={0} zeroAsEmpty placeholder="0" {...field} /></FormControl><FormMessage /></FormItem>
+                                                      <FormItem><FormLabel className="flex items-center"><Gem className="mr-2 h-4"/>{original ? makingName(original) : 'Making'} (PKR)</FormLabel><FormControl><AmountInput maxDecimals={0} zeroAsEmpty placeholder="0" {...field} /></FormControl><FormMessage /></FormItem>
                                                   )}/>
                                                 )}
                                                 <FormField control={form.control} name={`items.${index}.finalStoneCharges`} render={({ field }) => (

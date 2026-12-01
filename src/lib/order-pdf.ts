@@ -50,7 +50,7 @@ export const orderPiecePrice = (item: Pick<OrderItem, 'isManualPrice' | 'manualP
 export function orderCustomerBlocks(order: Pick<Order, 'items'>): ItemBlock[] {
   return (order.items || []).map((item) => {
     const catName = categorySingular(item.itemCategory) || staticCategories.find(c => c.id === item.itemCategory)?.title || '';
-    const metalName = describeMetal(item.metalType, item.karat);
+    const metalName = describeMetal(item.metalType, item.karat, item.silverWithGold);
     const metalPart = `${metalName}${item.estimatedWeightG ? ` · Est. ${item.estimatedWeightG}g` : ''}`;
     return {
       name: catName || item.description || 'Piece',

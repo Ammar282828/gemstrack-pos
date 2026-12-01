@@ -101,9 +101,9 @@ describe('/api/app/pdf/invoice/[id]', () => {
     expect(t).toContain('Date: 09/10/2026');
     expect(t).toContain('1 Example Street');
     expect(t).toContain('Oct 9, 2026');
-    // An owner's copy: the rates and the line's metal, as the owner's browser prints them.
+    // An owner's copy: the rates and the line's metal by name (Gold, 2026-12-01), as the owner's browser prints them.
     expect(t).toContain('21k: 30,000/g');
-    expect(t).toContain('Metal: PKR 150,000');
+    expect(t).toContain('Gold: PKR 150,000');
   });
 
   it("staff's is what their browser prints: no rates, no line's cost", async () => {
@@ -111,7 +111,7 @@ describe('/api/app/pdf/invoice/[id]', () => {
     expect(t).toContain('Estimate #: INV-1');
     expect(t).toContain('Test Buyer');
     expect(t).not.toContain('30,000/g');
-    expect(t).not.toContain('Metal: PKR');
+    expect(t).not.toContain('Gold: PKR');
     expect(t).not.toContain('Owner only');
   });
 

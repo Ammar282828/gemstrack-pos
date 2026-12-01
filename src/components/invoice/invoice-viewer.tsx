@@ -19,7 +19,7 @@ import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useAppStore, Invoice as InvoiceType, PAYMENT_TYPES, PaymentType } from '@/lib/store';
 import { useAppReady } from '@/hooks/use-store';
-import { describeMetal, describeSettings, describeDelivery, describePlating, metalLabel } from '@/lib/materials';
+import { describeMetal, describeSettings, describeDelivery, describePlating, metalCostName, makingName } from '@/lib/materials';
 import { categorySingular } from '@/lib/categories';
 import { STORE_CONFIG, storeLinksUrl, STORE_LOGO_URL, STORE_INVOICE_BY_CUSTOMER } from '@/lib/store-config';
 import { doc as fsDoc, getDoc as fsGetDoc, setDoc as fsSetDoc } from 'firebase/firestore';
@@ -523,7 +523,7 @@ export function InvoiceViewer({ invoiceId }: { invoiceId: string }) {
                     <div className="space-y-3 mt-4">
                       {invoice.items.map((item, index) => {
                         const spec: [string, string][] = [];
-                        spec.push(['Metal', describeMetal(item.metalType, item.karat)]);
+                        spec.push(['Metal', describeMetal(item.metalType, item.karat, item.silverWithGold)]);
                         if ((item.metalWeightG ?? 0) > 0) spec.push(['Weight', `${item.metalWeightG}g`]);
                         if (item.size) spec.push(['Size', item.size]);
                         const finish = describePlating(item);
@@ -532,9 +532,9 @@ export function InvoiceViewer({ invoiceId }: { invoiceId: string }) {
                         if (stockSku(item.sku)) spec.push(['SKU', item.sku]);
 
                         const costs: [string, number][] = [];
-                        if ((item.metalCost ?? 0) > 0) costs.push([metalLabel(item.metalType) || 'Metal', item.metalCost]);
+                        if ((item.metalCost ?? 0) > 0) costs.push([metalCostName(item.metalType), item.metalCost]);
                         if ((item.wastageCost ?? 0) > 0) costs.push([`Wastage (${item.wastagePercentage}%)`, item.wastageCost]);
-                        if ((item.makingCharges ?? 0) > 0) costs.push([item.makingLabel?.trim() || 'Making', item.makingCharges]);
+                        if ((item.makingCharges ?? 0) > 0) costs.push([makingName(item), item.makingCharges]);
                         if ((item.diamondChargesIfAny ?? 0) > 0) costs.push(['Diamonds', item.diamondChargesIfAny]);
                         if ((item.stoneChargesIfAny ?? 0) > 0) costs.push(['Stones', item.stoneChargesIfAny]);
                         if ((item.miscChargesIfAny ?? 0) > 0) costs.push(['Misc', item.miscChargesIfAny]);

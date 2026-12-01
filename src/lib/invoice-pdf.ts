@@ -20,7 +20,7 @@
  */
 
 import type { jsPDF } from 'jspdf';
-import { metalLabel, describeSettings, describeDelivery } from '@/lib/materials';
+import { metalLabel, metalCostName, makingName, describeSettings, describeDelivery } from '@/lib/materials';
 import { categorySingular } from '@/lib/categories';
 import { STORE_INVOICE_BY_CUSTOMER, STORE_LOGO_ASPECT } from '@/lib/store-config';
 // The categories from their own module, not the store's re-export: the store is the browser's
@@ -252,15 +252,15 @@ function drawInvoice(doc: jsPDF, inv: PieceInvoice, customer: Customer | null | 
   items.forEach((item, index) => {
     const breakdownLines: string[] = [];
     // The metal by name ("Gold"), as the shop writes the bill by hand (owner, 2026-12-01).
-    if (item.metalCost > 0) breakdownLines.push(`${metalLabel(item.metalType) || 'Metal'}: ${pkr(item.metalCost)}`);
+    if (item.metalCost > 0) breakdownLines.push(`${metalCostName(item.metalType)}: ${pkr(item.metalCost)}`);
     // Grams only — no rupee value, no percentage — on the customer's copy.
     { const w = item.wastageCost > 0 ? wastageLine(item) : null; if (w) breakdownLines.push(w); }
-    if (item.makingCharges > 0) breakdownLines.push(`+ ${item.makingLabel?.trim() || 'Making'}: ${pkr(item.makingCharges)}`);
+    if (item.makingCharges > 0) breakdownLines.push(`+ ${makingName(item)}: ${pkr(item.makingCharges)}`);
     if (item.diamondChargesIfAny > 0) breakdownLines.push(`+ Diamonds: ${pkr(item.diamondChargesIfAny)}`);
     if (item.stoneChargesIfAny > 0) breakdownLines.push(`+ Stones: ${pkr(item.stoneChargesIfAny)}`);
     if (item.miscChargesIfAny > 0) breakdownLines.push(`+ Misc: ${pkr(item.miscChargesIfAny)}`);
 
-    const metalTypeName = metalLabel(item.metalType);
+    const metalTypeName = item.silverWithGold && item.metalType === 'gold' ? 'Silver with Gold' : metalLabel(item.metalType);
     const karat = item.metalType === 'gold' && item.karat ? ` (${item.karat.toUpperCase()})` : '';
     const weightPart = item.metalWeightG > 0 ? `, Wt: ${(item.metalWeightG || 0).toFixed(2)}g` : '';
     // Category first, singular — "Ring", one of them, not the department — and

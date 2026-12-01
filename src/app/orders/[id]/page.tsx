@@ -7,7 +7,7 @@ import { ItemPhotos } from '@/components/order/order-photo';
 import React, { useState, useEffect, useRef } from 'react';
 import { DetailSkeleton } from '@/components/shared/skeletons';
 import { whatsAppLink } from '@/lib/whatsapp';
-import { describePlating } from '@/lib/materials';
+import { describePlating, metalCostName, makingName } from '@/lib/materials';
 import { printOrderSlip, printOrderEnvelope, printOrderPdf, printShippingSlip } from '@/lib/pdf-lazy';
 import { STORE_CONFIG, STORE_ORDER_ENVELOPE, storeLinksUrl, STORE_LOGO_URL } from '@/lib/store-config';
 import { METAL_TYPES as metalTypeValues, describeMetal, describeDelivery } from '@/lib/materials';
@@ -933,7 +933,7 @@ export default function OrderDetailPage() {
                                 )}
                                 <p className="font-bold">{item.name}</p>
                                 <dl className="mt-2 grid grid-cols-2 sm:grid-cols-3 gap-x-4 gap-y-1.5 text-sm">
-                                  <div className="min-w-0"><dt className="text-2xs uppercase tracking-wide text-muted-foreground">Metal</dt><dd>{describeMetal(item.metalType, item.karat)}</dd></div>
+                                  <div className="min-w-0"><dt className="text-2xs uppercase tracking-wide text-muted-foreground">Metal</dt><dd>{describeMetal(item.metalType, item.karat, item.silverWithGold)}</dd></div>
                                   <div className="min-w-0"><dt className="text-2xs uppercase tracking-wide text-muted-foreground">Final weight</dt><dd>{item.metalWeightG}g</dd></div>
                                   {item.size && <div className="min-w-0"><dt className="text-2xs uppercase tracking-wide text-muted-foreground">Size</dt><dd>{item.size}</dd></div>}
                                 </dl>
@@ -950,9 +950,9 @@ export default function OrderDetailPage() {
                                   </div>
                                 )}
                                 <div className="text-sm mt-3 p-2 bg-background rounded-md">
-                                  <div className="flex justify-between"><span className="text-muted-foreground">Metal</span> <span className="font-medium tabular-nums">PKR {(item.metalCost ?? 0).toLocaleString(undefined, { maximumFractionDigits: 0 })}</span></div>
+                                  <div className="flex justify-between"><span className="text-muted-foreground">{metalCostName(item.metalType)}</span> <span className="font-medium tabular-nums">PKR {(item.metalCost ?? 0).toLocaleString(undefined, { maximumFractionDigits: 0 })}</span></div>
                                   {(item.wastageCost ?? 0) > 0 && <div className="flex justify-between"><span className="text-muted-foreground">Wastage</span> <span className="font-medium tabular-nums">PKR {(item.wastageCost ?? 0).toLocaleString(undefined, { maximumFractionDigits: 0 })}</span></div>}
-                                  {item.makingCharges > 0 && <div className="flex justify-between"><span className="text-muted-foreground">Making</span> <span className="font-medium tabular-nums">PKR {item.makingCharges.toLocaleString(undefined, { maximumFractionDigits: 0 })}</span></div>}
+                                  {item.makingCharges > 0 && <div className="flex justify-between"><span className="text-muted-foreground">{makingName(item)}</span> <span className="font-medium tabular-nums">PKR {item.makingCharges.toLocaleString(undefined, { maximumFractionDigits: 0 })}</span></div>}
                                   {item.diamondChargesIfAny > 0 && <div className="flex justify-between"><span className="text-muted-foreground">Diamonds</span> <span className="font-medium tabular-nums">PKR {item.diamondChargesIfAny.toLocaleString(undefined, { maximumFractionDigits: 0 })}</span></div>}
                                   {item.stoneChargesIfAny > 0 && <div className="flex justify-between"><span className="text-muted-foreground">Stones</span> <span className="font-medium tabular-nums">PKR {item.stoneChargesIfAny.toLocaleString(undefined, { maximumFractionDigits: 0 })}</span></div>}
                                   <Separator className="my-1"/>
@@ -1014,7 +1014,7 @@ export default function OrderDetailPage() {
                                       <dl className="mt-2 grid grid-cols-2 sm:grid-cols-3 gap-x-4 gap-y-1.5 text-sm">
                                         {(() => {
                                           const rows: [string, React.ReactNode][] = [];
-                                          rows.push(['Metal', describeMetal(item.metalType, item.karat)]);
+                                          rows.push(['Metal', describeMetal(item.metalType, item.karat, item.silverWithGold)]);
                                           if (!item.isManualPrice && item.estimatedWeightG > 0) {
                                             rows.push(['Est. weight', `${item.estimatedWeightG}g`]);
                                             if (item.metalType !== 'silver' && item.wastagePercentage > 0) {
@@ -1077,9 +1077,9 @@ export default function OrderDetailPage() {
                                       {/* Costs last: subordinate to what the piece actually is. */}
                                       {!item.isManualPrice && (
                                         <div className="text-sm mt-3 p-2 bg-background rounded-md">
-                                            <div className="flex justify-between"><span className="text-muted-foreground">Metal</span> <span className="font-medium tabular-nums">PKR {(item.metalCost ?? 0).toLocaleString(undefined, { maximumFractionDigits: 0 })}</span></div>
+                                            <div className="flex justify-between"><span className="text-muted-foreground">{metalCostName(item.metalType)}</span> <span className="font-medium tabular-nums">PKR {(item.metalCost ?? 0).toLocaleString(undefined, { maximumFractionDigits: 0 })}</span></div>
                                             {(item.wastageCost ?? 0) > 0 && <div className="flex justify-between"><span className="text-muted-foreground">Wastage</span> <span className="font-medium tabular-nums">PKR {(item.wastageCost ?? 0).toLocaleString(undefined, { maximumFractionDigits: 0 })}</span></div>}
-                                            {item.makingCharges > 0 && <div className="flex justify-between"><span className="text-muted-foreground">Making</span> <span className="font-medium tabular-nums">PKR {item.makingCharges.toLocaleString(undefined, { maximumFractionDigits: 0 })}</span></div>}
+                                            {item.makingCharges > 0 && <div className="flex justify-between"><span className="text-muted-foreground">{makingName(item)}</span> <span className="font-medium tabular-nums">PKR {item.makingCharges.toLocaleString(undefined, { maximumFractionDigits: 0 })}</span></div>}
                                             {item.diamondCharges > 0 && <div className="flex justify-between"><span className="text-muted-foreground">Diamonds</span> <span className="font-medium tabular-nums">PKR {item.diamondCharges.toLocaleString(undefined, { maximumFractionDigits: 0 })}</span></div>}
                                             {item.stoneCharges > 0 && <div className="flex justify-between"><span className="text-muted-foreground">Stones</span> <span className="font-medium tabular-nums">PKR {item.stoneCharges.toLocaleString(undefined, { maximumFractionDigits: 0 })}</span></div>}
                                             <Separator className="my-1"/>

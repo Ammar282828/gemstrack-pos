@@ -14,7 +14,7 @@ import { describeMetal } from '@/lib/materials';
 import { SizePicker } from '@/components/shared/size-picker';
 import { KarigarPicker } from '@/components/karigar/karigar-picker';
 import { DeliveryFields, EMPTY_DELIVERY, knownAddressesFor } from '@/components/shared/delivery-fields';
-import { KARAT_VALUES as karatValues, METAL_TYPES as metalTypeValues, metalLabel, karatsFor, metalHasKarat } from '@/lib/materials';
+import { KARAT_VALUES as karatValues, METAL_TYPES as metalTypeValues, metalLabel, karatsFor, metalHasKarat, makingName, SILVER_WITH_GOLD, MENS_RING_CATEGORY } from '@/lib/materials';
 import { useAppStore, Settings, KaratValue, DeliveryInfo, Order, OrderItem, Customer, MetalType, Product, Karigar, staticCategories, CUSTOMER_SOURCES, TAKEN_BY, CUSTOMER_SOURCE_LABELS, PAYMENT_TYPES } from '@/lib/store';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -128,6 +128,9 @@ const orderItemSchema = z.object({
   platingNote: z.string().optional(),
   nickelFree: z.boolean().default(false),
   adminNote: z.string().optional(),
+  // Gold set in silver, a men's ring's metal option (lib/materials.ts); its making line is "Silver + Making".
+  silverWithGold: z.boolean().optional(),
+  makingLabel: z.string().optional(),
 }).superRefine((data, ctx) => {
   if (data.isManualPrice) {
     if (data.manualPrice <= 0) ctx.addIssue({ code: z.ZodIssueCode.custom, message: "Manual price must be greater than 0", path: ['manualPrice'] });
@@ -1266,7 +1269,7 @@ export const OrderForm: React.FC<OrderFormProps & { seedFromCart?: boolean; draf
                       silverRatePerGram: formValues.silverRate || settings.silverRatePerGram,
                     }) : 0;
                     const spec = [
-                      it?.metalType ? describeMetal(it.metalType, it.karat) : null,
+                      it?.metalType ? describeMetal(it.metalType, it.karat, it.silverWithGold) : null,
                       it?.estimatedWeightG ? `${it.estimatedWeightG}g` : null,
                       it?.size || null,
                     ].filter(Boolean).join(' · ');
@@ -1339,13 +1342,27 @@ export const OrderForm: React.FC<OrderFormProps & { seedFromCart?: boolean; draf
                             {/* Metal and karat directly under the name: after what it is, the
                                 second thing anyone asks about a piece is what it is made of. */}
                             <div className="grid grid-cols-2 gap-3 md:gap-4">
-                                <FormField control={form.control} name={`items.${index}.metalType`} render={({ field }) => (
+                                <FormField control={form.control} name={`items.${index}.metalType`} render={({ field }) => {
+                                    // A men's ring may be silver with gold: gold set in silver, priced as its gold, the
+                                    // silver in its making (owner, 2026-12-01). Stored as gold + silverWithGold.
+                                    const withSilver = !!form.watch(`items.${index}.silverWithGold`) && field.value === 'gold';
+                                    const offer = withSilver || form.watch(`items.${index}.itemCategory`) === MENS_RING_CATEGORY;
+                                    return (
                                     <FormItem><FormLabel>Metal</FormLabel>
-                                    <Select onValueChange={field.onChange} value={field.value} defaultValue={field.value}>
+                                    <Select value={withSilver ? SILVER_WITH_GOLD : field.value} defaultValue={field.value} onValueChange={v => {
+                                        if (!v) return;
+                                        const both = v === SILVER_WITH_GOLD;
+                                        field.onChange(both ? 'gold' : v);
+                                        form.setValue(`items.${index}.silverWithGold`, both || undefined, { shouldDirty: true });
+                                    }}>
                                         <FormControl><SelectTrigger><SelectValue placeholder="Choose the metal" /></SelectTrigger></FormControl>
-                                        <SelectContent>{metalTypeValues.map(m => <SelectItem key={m} value={m}>{metalLabel(m)}</SelectItem>)}</SelectContent>
+                                        <SelectContent>
+                                            {metalTypeValues.map(m => <SelectItem key={m} value={m}>{metalLabel(m)}</SelectItem>)}
+                                            {offer && <SelectItem value={SILVER_WITH_GOLD}>Silver with gold</SelectItem>}
+                                        </SelectContent>
                                     </Select><FormMessage /></FormItem>
-                                )}/>
+                                    );
+                                }}/>
                                 {/* Only for a metal that carries a karat, and only that metal's own
                                     karats, so 24k palladium cannot be chosen. */}
                                 {metalHasKarat(form.watch(`items.${index}.metalType`)) &&
@@ -1440,7 +1457,7 @@ export const OrderForm: React.FC<OrderFormProps & { seedFromCart?: boolean; draf
                                 </div>
                                 <div className="grid grid-cols-2 gap-3 md:gap-4">
                                     <FormField control={form.control} name={`items.${index}.makingCharges`} render={({ field }) => (
-                                        <FormItem><FormLabel>Making (PKR)</FormLabel><FormControl><AmountInput maxDecimals={0} zeroAsEmpty {...field} /></FormControl><FormMessage /></FormItem>
+                                        <FormItem><FormLabel>{makingName({ silverWithGold: form.watch(`items.${index}.silverWithGold`), metalType: form.watch(`items.${index}.metalType`), makingLabel: form.watch(`items.${index}.makingLabel`) })} (PKR)</FormLabel><FormControl><AmountInput maxDecimals={0} zeroAsEmpty {...field} /></FormControl><FormMessage /></FormItem>
                                     )}/>
                                     <FormField control={form.control} name={`items.${index}.stoneCharges`} render={({ field }) => (
                                         <FormItem><FormLabel>Stones (PKR)</FormLabel><FormControl><AmountInput maxDecimals={0} zeroAsEmpty {...field} /></FormControl><FormMessage /></FormItem>

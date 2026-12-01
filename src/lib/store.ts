@@ -476,6 +476,8 @@ export interface InvoiceItem {
   makingCharges: number;
   /** What the bill calls the making line ("Silver + Making"); absent: "Making". */
   makingLabel?: string;
+  /** Gold set in silver (a men's ring): priced as its gold, its making covers the silver (lib/materials.ts). */
+  silverWithGold?: boolean;
   diamondChargesIfAny: number;
   stoneChargesIfAny: number;
   miscChargesIfAny: number;
@@ -688,6 +690,10 @@ export type OrderStatus = typeof ORDER_STATUSES[number];
 
 export interface OrderItem {
   itemCategory?: string;
+  /** Gold set in silver (a men's ring), lib/materials.ts. */
+  silverWithGold?: boolean;
+  /** What the bill calls the making line; absent: makingName(). */
+  makingLabel?: string;
   description: string;
   karat?: KaratValue;
   estimatedWeightG: number;

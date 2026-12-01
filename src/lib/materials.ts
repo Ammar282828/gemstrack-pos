@@ -47,6 +47,23 @@ export function metalLabel(metalType: string | undefined | null): string {
   return metalType.charAt(0).toUpperCase() + metalType.slice(1);
 }
 
+/** The metal option a men's ring may take: gold set in silver, priced as its gold (owner, 2026-12-01). */
+export const SILVER_WITH_GOLD = 'silver-with-gold';
+/** Only a men's ring offers it (or a piece that already has it). */
+export const MENS_RING_CATEGORY = 'cat018';
+
+/** What a piece's bill calls its making line: its own name, "Silver + Making" for silver with gold, else "Making". */
+export function makingName(item: { makingLabel?: string | null; silverWithGold?: boolean | null; metalType?: string | null }): string {
+  const own = item.makingLabel?.trim();
+  if (own) return own;
+  return item.silverWithGold && item.metalType === 'gold' ? 'Silver + Making' : 'Making';
+}
+
+/** What a piece's bill calls its metal line: the metal by name ("Gold"), as the shop writes the bill by hand. */
+export function metalCostName(metalType: string | undefined | null): string {
+  return metalLabel(metalType) || 'Metal';
+}
+
 /** Karat means something for gold and palladium — see displayKarat in ./categories. */
 export function karatLabel(karat: string | undefined | null): string {
   return karat ? String(karat).toUpperCase() : '';
@@ -58,8 +75,9 @@ export function karatLabel(karat: string | undefined | null): string {
  *   describeMetal('palladium', '18k')  → "Palladium (18K)"
  *   describeMetal('silver', '21k')     → "925 Sterling Silver"   (karat ignored)
  */
-export function describeMetal(metalType: string | undefined | null, karat?: string | null): string {
-  const base = metalLabel(metalType);
+export function describeMetal(metalType: string | undefined | null, karat?: string | null, silverWithGold?: boolean | null): string {
+  // A men's ring of gold set in silver (the shop's "silver with gold"): its gold is what is priced and karated.
+  const base = silverWithGold && metalType === 'gold' ? 'Silver with Gold' : metalLabel(metalType);
   // Palladium is sold at 12k and 18k here, so it reads its karat the same as gold does.
   if (!karat || !metalHasKarat(metalType)) return base;
   return `${base} (${karatLabel(karat)})`;
