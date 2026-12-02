@@ -176,7 +176,12 @@ private fun PieceEditorBody(
                     WideFieldRow("Description", piece.description, { t -> edit { description = t } }, prompt = "e.g. Custom ring with ruby stone", minLines = 2, maxLines = 5)
                     // What this shop has already written for this category, and its stone combos: tap to fill.
                     DescribeSuggestions(piece.description, piece.category) { t -> edit { description = t } }
-                    PickerRow("Metal", piece.metal, METAL_TYPES.map { it.rawValue to metalLabel(it) }) { m -> edit { setMetal(m) } }
+                    // A men's ring may be silver with gold: gold set in silver, priced as its gold (lib/materials.ts; owner, 2026-12-01).
+                    PickerRow(
+                        "Metal", piece.metalChoice,
+                        METAL_TYPES.map { it.rawValue to metalLabel(it) } +
+                            (if (piece.offersSilverWithGold) listOf(erp.core.logic.SILVER_WITH_GOLD to "Silver with gold") else emptyList()),
+                    ) { m -> edit { choose(m) } }
                     val karats = karatsFor(metal)
                     if (karats.isNotEmpty()) {
                         Column(Modifier.fillMaxWidth().formRow(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -248,7 +253,7 @@ private fun PieceEditorBody(
                             if (WastagePicks.reveals(piece.wastage, wastageOther)) {
                                 WastageRow(piece.wastage, { t -> edit { wastage = t } }, piece.weightValue, piece.stoneWeightValue)
                             }
-                            NumberRow("Making (PKR)", piece.making, { t -> edit { making = t } }, rupees = true)
+                            NumberRow(erp.core.logic.makingName(piece.makingLabel, piece.silverWithGold, piece.metal) + " (PKR)", piece.making, { t -> edit { making = t } }, rupees = true)
                         }
                         NumberRow("Stones (PKR)", piece.stones, { t -> edit { stones = t } }, rupees = true)
                         ToggleRow("Has diamonds", piece.hasDiamonds) { on -> edit { hasDiamonds = on } }
@@ -304,7 +309,7 @@ private fun PieceEditorBody(
             PieceInspector(
                 title = piece.description,
                 rows = listOf(
-                    TransactionReviewRow("Metal", describeMetal(piece.metal, piece.karat)),
+                    TransactionReviewRow("Metal", describeMetal(piece.metal, piece.karat, piece.silverWithGold)),
                     TransactionReviewRow("Size", piece.size),
                     TransactionReviewRow("Weight", if (piece.weight.isEmpty()) "—" else piece.weight + " g"),
                     TransactionReviewRow("Estimate", Money.pkr(price)),

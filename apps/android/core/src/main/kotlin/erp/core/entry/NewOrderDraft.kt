@@ -2,6 +2,8 @@ package erp.core.entry
 
 import erp.core.Json
 import erp.core.logic.DEFAULT_PROMISE_DAYS
+import erp.core.logic.MENS_RING_CATEGORY
+import erp.core.logic.SILVER_WITH_GOLD
 import erp.core.logic.ExchangeRow
 import erp.core.logic.ExchangeRowPatch
 import erp.core.logic.applyExchangeRowChange
@@ -74,6 +76,10 @@ class NewOrderPieceDraft(
     var printReference: Boolean = false,
     /** The order on file had a catalogue picture, so taking it off sends null. */
     var hadReference: Boolean = false,
+    /** Gold set in silver, a men's ring's metal option: stored as gold + this flag (lib/materials.ts). */
+    var silverWithGold: Boolean = false,
+    /** The piece's own name for its making line, kept from the order on file. */
+    var makingLabel: String = "",
 ) {
     /** A copy of this piece (Swift's struct copy), with its own id unless kept. */
     fun copy(): NewOrderPieceDraft = NewOrderPieceDraft(
@@ -81,6 +87,7 @@ class NewOrderPieceDraft(
         diamondDetails, wastage, making, stones, size, platingType, platingNote, nickelFree, karigarId, referenceSku,
         sampleGiven, isCompleted, samplePhotoId, sampleImageDataUri, removePhoto, manual, manualPrice, adminNote,
         photo?.copyOf(), extras.map { it.copy() }.toMutableList(), hadExtras, referenceImage, printReference, hadReference,
+        silverWithGold, makingLabel,
     )
 
     /**
@@ -90,9 +97,22 @@ class NewOrderPieceDraft(
     val weightValue: Double get() = NewOrderFormat.num(weight)
     val stoneWeightValue: Double get() = if (hasStones) NewOrderFormat.num(stoneWeight) else 0.0
 
+    /** The metal picker's choice: "silver-with-gold" is gold with the flag; any other metal drops the flag. */
+    val metalChoice: String get() = if (silverWithGold && metal == "gold") SILVER_WITH_GOLD else metal
+
+    /** Whether the metal picker offers silver with gold: a men's ring, or a piece that already has it. */
+    val offersSilverWithGold: Boolean get() = (silverWithGold && metal == "gold") || category == MENS_RING_CATEGORY
+
+    fun choose(choice: String) {
+        val both = choice == SILVER_WITH_GOLD
+        setMetal(if (both) "gold" else choice)
+        silverWithGold = both
+    }
+
     /** Changing the metal moves the karat onto one that metal is sold in (24k palladium cannot be chosen). */
     @JvmName("changeMetal")
     fun setMetal(next: String) {
+        if (next != "gold") silverWithGold = false
         metal = next
         val options = karatsFor(MetalType.of(next)).map { it.rawValue }
         if (options.isNotEmpty() && !options.contains(karat)) {
@@ -138,6 +158,8 @@ class NewOrderPieceDraft(
         referenceImage?.let { o["referenceImage"] = it }
         o["printReference"] = printReference
         if (hadReference) o["hadReference"] = true
+        if (silverWithGold) o["silverWithGold"] = true
+        if (makingLabel.isNotEmpty()) o["makingLabel"] = makingLabel
         return o
     }
 
@@ -189,6 +211,8 @@ class NewOrderPieceDraft(
                 referenceImage = c.string("referenceImage"),
                 printReference = c.bool("printReference", false),
                 hadReference = c.bool("hadReference", false),
+                silverWithGold = c.bool("silverWithGold", false),
+                makingLabel = c.string("makingLabel", ""),
             )
         }
     }

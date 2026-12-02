@@ -105,7 +105,7 @@ private fun Heading(index: Int, item: OrderItem) {
  */
 internal fun pieceFacts(item: OrderItem): List<String> {
     val out = ArrayList<String>()
-    val metal = describeMetal(item.metalType, item.karat)
+    val metal = describeMetal(item.metalType, item.karat, item.silverWithGold)
     if (metal.isNotEmpty()) out.add(metal)
     if (!item.isManualPrice && item.estimatedWeightG > 0) {
         out.add("Est. " + OrdersLogic.grams(item.estimatedWeightG))
@@ -210,9 +210,10 @@ private fun Price(item: OrderItem, showBreakdown: Boolean) {
 @Composable
 private fun Breakdown(item: OrderItem) {
     Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-        Line("Metal", item.metalCost ?: 0.0, always = true)
+        // The metal by name ("Gold") and the making by the piece's own name ("Silver + Making"), as the bill reads.
+        Line(erp.core.logic.metalCostName(item.metalType.rawValue), item.metalCost ?: 0.0, always = true)
         Line("Wastage", item.wastageCost ?: 0.0)
-        Line("Making", item.makingCharges)
+        Line(erp.core.logic.makingName(item.makingLabel, item.silverWithGold, item.metalType.rawValue), item.makingCharges)
         Line("Diamonds", item.diamondCharges)
         Line("Stones", item.stoneCharges)
     }

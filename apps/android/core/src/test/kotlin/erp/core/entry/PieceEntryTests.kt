@@ -114,4 +114,47 @@ class PieceEntryTests {
         assertEquals("https://shop.example/b.jpg", out.referenceImage)
         assertFalse(out.printReference)
     }
+
+    // Men's ring metal "Silver with gold" (owner, 2026-12-01; lib/materials.ts): gold + the flag, offered only on a men's ring.
+    @Test fun silverWithGoldIsGoldWithTheFlagAndOnlyAMensRingOffersIt() {
+        val p = piece()
+        assertFalse(p.offersSilverWithGold)
+        p.category = erp.core.logic.MENS_RING_CATEGORY
+        assertTrue(p.offersSilverWithGold)
+        p.choose(erp.core.logic.SILVER_WITH_GOLD)
+        assertEquals("gold", p.metal)
+        assertTrue(p.silverWithGold)
+        assertEquals(erp.core.logic.SILVER_WITH_GOLD, p.metalChoice)
+        val o = itemOf(p)
+        assertEquals("gold", o["metalType"])
+        assertEquals(true, o["silverWithGold"])
+        assertEquals("Silver with Gold (21K)", erp.core.logic.describeMetal(p.metal, p.karat, p.silverWithGold))
+        assertEquals("Silver + Making", erp.core.logic.makingName(p.makingLabel, p.silverWithGold, p.metal))
+        // Another metal drops it; plain gold leaves it off (the field is left out, as the web sends it).
+        p.choose("silver")
+        assertFalse(p.silverWithGold)
+        p.choose("gold")
+        assertFalse(p.silverWithGold)
+        assertFalse(itemOf(p).containsKey("silverWithGold"))
+        assertEquals("Making", erp.core.logic.makingName(null, false, "gold"))
+        assertEquals("Gold", erp.core.logic.metalCostName("gold"))
+        assertEquals("Metal", erp.core.logic.metalCostName(null))
+    }
+
+    @Test fun anOrderOnFileKeepsSilverWithGoldAndItsMakingName() {
+        val item = DocJSON.decode<OrderItem>(
+            "",
+            mapOf("description" to "Ring", "metalType" to "gold", "karat" to "21k", "estimatedWeightG" to 5, "silverWithGold" to true, "makingLabel" to " Setting "),
+        )
+        val p = NewOrderPieceDraft.onFile(item)
+        assertTrue(p.silverWithGold)
+        assertTrue(p.offersSilverWithGold, "a piece that has it offers it, whatever its category")
+        val o = itemOf(p)
+        assertEquals(true, o["silverWithGold"])
+        assertEquals("Setting", o["makingLabel"])
+        val back = NewOrderPieceDraft.fromMap(p.toMap())
+        assertTrue(back.silverWithGold)
+        assertEquals("Setting", back.copy().makingLabel)
+        assertEquals("Setting", erp.core.logic.makingName(item.makingLabel, item.silverWithGold, item.metalType.rawValue))
+    }
 }

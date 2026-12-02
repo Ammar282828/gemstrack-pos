@@ -163,6 +163,8 @@ fun NewOrderPieceDraft.Companion.onFile(item: OrderItem): NewOrderPieceDraft {
     p.referenceImage = item.referenceImage
     p.printReference = item.printReference ?: false
     p.hadReference = !(item.referenceImage ?: "").isEmpty()
+    p.silverWithGold = item.silverWithGold
+    p.makingLabel = item.makingLabel?.trim() ?: ""
     return p
 }
 

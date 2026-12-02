@@ -171,7 +171,7 @@ object NewOrderLogic {
     /** "Gold (21K) · 5.2 g · 10" (components/order/order-form.tsx `spec`). */
     fun pieceSpec(p: NewOrderPieceDraft): String {
         val parts = ArrayList<String>()
-        val metal = describeMetal(p.metal, p.karat)
+        val metal = describeMetal(p.metal, p.karat, p.silverWithGold)
         if (metal.isNotEmpty()) parts.add(metal)
         val weight = NewOrderFormat.num(p.weight)
         if (!p.manual && weight > 0) parts.add(NewOrderFormat.trimmed(weight) + " g")

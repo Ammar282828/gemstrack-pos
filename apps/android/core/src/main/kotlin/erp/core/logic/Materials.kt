@@ -60,20 +60,40 @@ fun karatLabel(karat: String?): String {
 
 fun karatLabel(karat: KaratValue?): String = karatLabel(karat?.rawValue)
 
+/** The metal option a men's ring may take: gold set in silver, priced as its gold (owner, 2026-12-01; lib/materials.ts). */
+const val SILVER_WITH_GOLD = "silver-with-gold"
+
+/** Only a men's ring offers it (or a piece that already has it). */
+const val MENS_RING_CATEGORY = "cat018"
+
+/** What a piece's bill calls its making line: its own name, "Silver + Making" for silver with gold, else "Making". */
+fun makingName(makingLabel: String?, silverWithGold: Boolean?, metalType: String?): String {
+    val own = makingLabel?.trim()
+    if (!own.isNullOrEmpty()) return own
+    return if (silverWithGold == true && metalType == "gold") "Silver + Making" else "Making"
+}
+
+/** What a piece's bill calls its metal line: the metal by name ("Gold"), as the shop writes the bill by hand. */
+fun metalCostName(metalType: String?): String = metalLabel(metalType).ifEmpty { "Metal" }
+
 /**
  * Full description of an item's material, e.g.
  *   describeMetal("gold", "21k")       → "Gold (21K)"
  *   describeMetal("palladium", "18k")  → "Palladium (18K)"
  *   describeMetal("silver", "21k")     → "925 Sterling Silver"   (karat ignored)
  */
-fun describeMetal(metalType: String?, karat: String? = null): String {
-    val base = metalLabel(metalType)
+fun describeMetal(metalType: String?, karat: String? = null, silverWithGold: Boolean? = null): String {
+    // A men's ring of gold set in silver (the shop's "silver with gold"): its gold is what is priced and karated.
+    val base = if (silverWithGold == true && metalType == "gold") "Silver with Gold" else metalLabel(metalType)
     // Palladium is sold at 12k and 18k here, so it reads its karat the same as gold does.
     if (karat.isNullOrEmpty() || !metalHasKarat(metalType)) return base
     return "$base (${karatLabel(karat)})"
 }
 
 fun describeMetal(metalType: MetalType, karat: KaratValue? = null): String = describeMetal(metalType.rawValue, karat?.rawValue)
+
+fun describeMetal(metalType: MetalType, karat: KaratValue?, silverWithGold: Boolean): String =
+    describeMetal(metalType.rawValue, karat?.rawValue, silverWithGold)
 
 /** The finish on a 925 silver piece, e.g. "White Rhodium · Nickel free". Null for non-silver or when nothing was specified. */
 fun describePlating(item: PieceMaterial): String? {

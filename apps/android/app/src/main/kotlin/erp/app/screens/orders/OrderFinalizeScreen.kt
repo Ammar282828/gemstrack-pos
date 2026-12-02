@@ -360,7 +360,7 @@ private fun PieceSection(row: OrderFinalizeRow, price: Double, change: ((OrderFi
                     "Wastage %", row.wastage, { v -> change { it.copy(wastage = v) } }, KeyboardType.Decimal, "0",
                     helper = SaleNumber.grams(row.wastageGrams) + " g",
                 )
-                Field("Making", row.making, { v -> change { it.copy(making = v) } }, KeyboardType.Number, "0")
+                Field(erp.core.logic.makingName(row.item.makingLabel, row.item.silverWithGold, row.item.metalType.rawValue), row.making, { v -> change { it.copy(making = v) } }, KeyboardType.Number, "0")
             }
             Field("Stones", row.stones, { v -> change { it.copy(stones = v) } }, KeyboardType.Number, "0")
             Field("Diamonds", row.diamonds, { v -> change { it.copy(diamonds = v) } }, KeyboardType.Number, "0")

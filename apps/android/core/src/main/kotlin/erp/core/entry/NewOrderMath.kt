@@ -239,6 +239,9 @@ object NewOrderMath {
         }
         // The iPhone always sends the flag; until its contract file is rewritten with it, only a set flag is sent (a missing one reads as off).
         o["printReference"] = p.printReference
+        // Gold set in silver (a men's ring), sent only when on, as the web does; off is the field left out.
+        if (p.silverWithGold && p.metal == "gold") o["silverWithGold"] = true
+        if (trim(p.makingLabel).isNotEmpty()) o["makingLabel"] = trim(p.makingLabel)
         put(o, "size", p.size)
         put(o, "karigarId", p.karigarId)
         // Karat stays for any metal that has one (gold, and palladium's 18k and 12k, which price differently):

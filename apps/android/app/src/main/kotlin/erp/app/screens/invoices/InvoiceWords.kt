@@ -56,7 +56,7 @@ object InvoiceWords {
         val title = pieceTitle(item)
         val category = pieceCategory(item)
         if (category != null && title != category && !title.contains(category, ignoreCase = true)) out.add(category)
-        out.add(describeMetal(item.metalType, item.karat))
+        out.add(describeMetal(item.metalType, item.karat, item.silverWithGold))
         if (item.metalWeightG > 0) out.add(grams(item.metalWeightG) + " g")
         item.size?.takeIf { it.isNotEmpty() }?.let { out.add("Size $it") }
         describePlating(item)?.let { out.add(it) }
@@ -72,9 +72,9 @@ object InvoiceWords {
     /** The price broken into metal, wastage, making and stones, as the order's pieces do (owners only). */
     fun pieceCosts(item: InvoiceItem): List<String> {
         val out = mutableListOf<String>()
-        if (item.metalCost > 0) out.add("Metal " + Money.grouped(item.metalCost))
+        if (item.metalCost > 0) out.add(erp.core.logic.metalCostName(item.metalType.rawValue) + " " + Money.grouped(item.metalCost))
         if (item.wastageCost > 0) out.add("Wastage (${grams(item.wastagePercentage)}%) ${Money.grouped(item.wastageCost)}")
-        if (item.makingCharges > 0) out.add("Making " + Money.grouped(item.makingCharges))
+        if (item.makingCharges > 0) out.add(erp.core.logic.makingName(item.makingLabel, item.silverWithGold, item.metalType.rawValue) + " " + Money.grouped(item.makingCharges))
         if (item.diamondChargesIfAny > 0) out.add("Diamonds " + Money.grouped(item.diamondChargesIfAny))
         if (item.stoneChargesIfAny > 0) out.add("Stones " + Money.grouped(item.stoneChargesIfAny))
         if (item.miscChargesIfAny > 0) out.add("Misc " + Money.grouped(item.miscChargesIfAny))

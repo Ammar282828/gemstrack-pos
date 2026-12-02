@@ -218,6 +218,10 @@ data class InvoiceItem(
     /** A catalogue picture (https) to print beside the piece on the bill. */
     val referenceImage: String? = null,
     val printReference: Boolean? = null,
+    /** Gold set in silver (a men's ring): priced as its gold, its making covers the silver. */
+    val silverWithGold: Boolean = false,
+    /** What the bill calls the making line; null: makingName(). */
+    val makingLabel: String? = null,
 ) : PieceMaterial {
     companion object : Decodable<InvoiceItem> {
         override fun fromMap(m: Map<String, Any?>): InvoiceItem {
@@ -258,6 +262,8 @@ data class InvoiceItem(
                 givenAt = c.string("givenAt"),
                 referenceImage = c.string("referenceImage"),
                 printReference = c.bool("printReference"),
+                silverWithGold = c.bool("silverWithGold", false),
+                makingLabel = c.string("makingLabel"),
             )
         }
     }
@@ -432,6 +438,10 @@ data class OrderItem(
     val referenceImage: String? = null,
     /** Print the reference picture (the catalogue pick, else the piece's own first reference photo) on the bill. */
     val printReference: Boolean? = null,
+    /** Gold set in silver (a men's ring): priced as its gold, its making covers the silver (lib/materials.ts). */
+    val silverWithGold: Boolean = false,
+    /** What the bill calls the making line; null: makingName(). */
+    val makingLabel: String? = null,
 ) : PieceMaterial {
     companion object : Decodable<OrderItem> {
         override fun fromMap(m: Map<String, Any?>): OrderItem {
@@ -471,6 +481,8 @@ data class OrderItem(
                 extraPhotos = c.list("extraPhotos", OrderExtraPhoto).filter { !it.id.isNullOrEmpty() || !it.dataUri.isNullOrEmpty() },
                 referenceImage = c.string("referenceImage"),
                 printReference = c.bool("printReference"),
+                silverWithGold = c.bool("silverWithGold", false),
+                makingLabel = c.string("makingLabel"),
             )
         }
     }
