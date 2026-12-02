@@ -187,9 +187,13 @@ public struct OrderItem: Decodable, Hashable {
     public let referenceImage: String?
     /// Print the reference picture (the catalogue pick, else the piece's own first reference photo) on the bill.
     public let printReference: Bool?
+    /// Gold set in silver, a men's ring (lib/materials.ts): priced as its gold, its making covers the silver.
+    public let silverWithGold: Bool
+    /// What the bill calls the making line; absent: `makingName`.
+    public let makingLabel: String?
 
     private enum K: String, CodingKey {
-        case referenceImage, printReference
+        case referenceImage, printReference, silverWithGold, makingLabel
         case itemCategory, description, karat, estimatedWeightG, stoneWeightG, hasStones, wastagePercentage
         case makingCharges, diamondCharges, stoneCharges, sampleImageDataUri, samplePhotoId, extraPhotos, referenceSku
         case sampleGiven, isCompleted, givenAt, hasDiamonds, stoneDetails, diamondDetails
@@ -233,6 +237,8 @@ public struct OrderItem: Decodable, Hashable {
         referenceImage = c.string(.referenceImage)
         printReference = c.bool(.printReference)
         adminNote = c.string(.adminNote)
+        silverWithGold = c.bool(.silverWithGold, default: false)
+        makingLabel = c.string(.makingLabel)
     }
 }
 

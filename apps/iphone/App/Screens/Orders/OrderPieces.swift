@@ -71,7 +71,7 @@ struct OrderPieceRow: View {
     /// The same line for any piece (the Mac's pieces table reads it too).
     static func facts(_ item: OrderItem) -> [String] {
         var out: [String] = []
-        let metal = describeMetal(item.metalType, item.karat)
+        let metal = describeMetal(item.metalType, item.karat, silverWithGold: item.silverWithGold)
         if !metal.isEmpty { out.append(metal) }
         if !item.isManualPrice && item.estimatedWeightG > 0 {
             out.append("Est. " + OrdersLogic.grams(item.estimatedWeightG))
@@ -219,9 +219,10 @@ struct OrderPieceRow: View {
 
     private var breakdown: some View {
         VStack(spacing: pt(2)) {
-            line("Metal", item.metalCost ?? 0, always: true)
+            // The metal by name and the making by its own name ("Gold", "Silver + Making"), as the bill reads (lib/materials.ts).
+            line(metalCostName(item.metalType.rawValue), item.metalCost ?? 0, always: true)
             line("Wastage", item.wastageCost ?? 0)
-            line("Making", item.makingCharges)
+            line(makingName(makingLabel: item.makingLabel, silverWithGold: item.silverWithGold, metalType: item.metalType.rawValue), item.makingCharges)
             line("Diamonds", item.diamondCharges)
             line("Stones", item.stoneCharges)
         }

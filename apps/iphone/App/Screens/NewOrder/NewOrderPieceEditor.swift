@@ -92,7 +92,7 @@ struct NewOrderPieceEditor: View {
         .formColumn()
         } review: {
             PieceInspector(title: piece.description, rows: [
-                .init(label: "Metal", value: describeMetal(piece.metal, piece.karat)),
+                .init(label: "Metal", value: describeMetal(piece.metal, piece.karat, silverWithGold: piece.silverWithGold)),
                 .init(label: "Size", value: piece.size),
                 .init(label: "Weight", value: piece.weight.isEmpty ? "—" : piece.weight + " g"),
                 .init(label: "Estimate", value: Money.pkr(NewOrderMath.price(piece, rates)))
@@ -135,6 +135,10 @@ struct NewOrderPieceEditor: View {
                 ForEach(METAL_TYPES, id: \.rawValue) { m in
                     Text(metalLabel(m)).tag(m.rawValue)
                 }
+                // A men's ring may be silver with gold: gold set in silver, priced as its gold (owner, 2026-12-01).
+                if piece.category == MENS_RING_CATEGORY || piece.silverWithGold {
+                    Text("Silver with gold").tag(SILVER_WITH_GOLD)
+                }
             }
             karatPicker
             silverFinish
@@ -143,7 +147,7 @@ struct NewOrderPieceEditor: View {
 
     private var metalBinding: Binding<String> {
         Binding(
-            get: { piece.metal },
+            get: { piece.silverWithGold && piece.metal == "gold" ? SILVER_WITH_GOLD : piece.metal },
             set: { next in piece.setMetal(next) }
         )
     }
@@ -251,7 +255,7 @@ struct NewOrderPieceEditor: View {
                     stoneWeight: piece.stoneWeightValue
                 )
             }
-            NewOrderNumberRow(title: "Making (PKR)", text: $piece.making, rupees: true)
+            NewOrderNumberRow(title: makingName(silverWithGold: piece.silverWithGold, metalType: piece.metal) + " (PKR)", text: $piece.making, rupees: true)
         }
         NewOrderNumberRow(title: "Stones (PKR)", text: $piece.stones, rupees: true)
         diamondRows

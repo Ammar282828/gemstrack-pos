@@ -27,6 +27,8 @@ struct NewOrderPieceDraft: Codable, Equatable, Identifiable {
     var description = ""
     /// "gold", "palladium", "platinum" or "silver": a new piece starts on the house's own metal.
     var metal = House.metal
+    /// Gold set in silver, a men's ring's metal option (lib/materials.ts SILVER_WITH_GOLD): `metal` stays "gold".
+    var silverWithGold = false
     var karat = "21k"
     var weight = ""
     /// A new piece is priced from the rate with stones counted: that is almost every piece here.
@@ -81,6 +83,7 @@ struct NewOrderPieceDraft: Codable, Equatable, Identifiable {
         category = c.orderField(.category, "")
         description = c.orderField(.description, "")
         metal = c.orderField(.metal, House.metal)
+        silverWithGold = c.orderField(.silverWithGold, false)
         karat = c.orderField(.karat, "21k")
         weight = c.orderField(.weight, "")
         hasStones = c.orderField(.hasStones, true)
@@ -290,8 +293,11 @@ extension NewOrderPieceDraft {
 
     /// Changing the metal moves the karat onto one that metal is sold in (24k palladium cannot be chosen).
     mutating func setMetal(_ next: String) {
-        metal = next
-        let options = karatsFor(MetalType(rawValue: next)).map { $0.rawValue }
+        // "Silver with gold" is gold with the flag; any other choice drops the flag.
+        silverWithGold = next == SILVER_WITH_GOLD
+        metal = silverWithGold ? "gold" : next
+        // The karats of the metal stored (silver with gold is gold's), not of the option's name, which lists none.
+        let options = karatsFor(MetalType(rawValue: metal)).map { $0.rawValue }
         if !options.isEmpty && !options.contains(karat) {
             karat = options.contains("21k") ? "21k" : (options.last ?? "")
         }

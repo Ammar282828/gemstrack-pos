@@ -211,9 +211,11 @@ struct MacOrdersPieceDetail: View {
         if let total = item.totalEstimate {
             VStack(spacing: 3) {
                 if showBreakdown && !item.isManualPrice {
-                    line("Metal", item.metalCost ?? 0, always: true)
+                    // The metal by name and the making by its own name ("Gold", "Silver + Making"), as the bill reads.
+                    line(metalCostName(item.metalType.rawValue), item.metalCost ?? 0, always: true)
                     line("Wastage", item.wastageCost ?? 0)
-                    line("Making", item.makingCharges)
+                    line(makingName(makingLabel: item.makingLabel, silverWithGold: item.silverWithGold, metalType: item.metalType.rawValue),
+                         item.makingCharges)
                     line("Diamonds", item.diamondCharges)
                     line("Stones", item.stoneCharges)
                     Divider()
