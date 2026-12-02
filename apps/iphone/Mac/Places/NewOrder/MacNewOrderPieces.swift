@@ -22,7 +22,7 @@ struct MacNewOrderRow: Identifiable {
         id = piece.id
         self.number = number
         title = NewOrderFormat.trim(piece.description)
-        metal = describeMetal(piece.metal, piece.karat)
+        metal = describeMetal(piece.metal, piece.karat, silverWithGold: piece.silverWithGold)
         if piece.manual {
             weight = "Fixed price"
         } else {

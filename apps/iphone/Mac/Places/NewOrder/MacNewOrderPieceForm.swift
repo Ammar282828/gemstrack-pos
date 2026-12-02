@@ -46,6 +46,11 @@ struct MacNewOrderPieceForm: View {
                 ForEach(METAL_TYPES, id: \.rawValue) { m in
                     Text(metalLabel(m)).tag(m.rawValue)
                 }
+                // A men's ring may be silver with gold: gold set in silver, priced as its gold (owner, 2026-12-01; the
+                // iPhone's NewOrderPieceEditor).
+                if piece.category == MENS_RING_CATEGORY || piece.silverWithGold {
+                    Text("Silver with gold").tag(SILVER_WITH_GOLD)
+                }
             }
             karatPicker
             silverFinish
@@ -59,7 +64,7 @@ struct MacNewOrderPieceForm: View {
 
     private var metalBinding: Binding<String> {
         Binding(
-            get: { piece.metal },
+            get: { piece.silverWithGold && piece.metal == "gold" ? SILVER_WITH_GOLD : piece.metal },
             set: { next in piece.setMetal(next) }
         )
     }
@@ -158,7 +163,8 @@ struct MacNewOrderPieceForm: View {
                 weight: piece.weightValue,
                 stoneWeight: piece.stoneWeightValue
             )
-            NewOrderNumberRow(title: "Making (PKR)", text: $piece.making, rupees: true)
+            NewOrderNumberRow(title: makingName(silverWithGold: piece.silverWithGold, metalType: piece.metal) + " (PKR)",
+                              text: $piece.making, rupees: true)
         }
         NewOrderNumberRow(title: "Stones (PKR)", text: $piece.stones, rupees: true)
         diamondRows

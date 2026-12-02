@@ -296,7 +296,8 @@ extension NewOrderPieceDraft {
         // "Silver with gold" is gold with the flag; any other choice drops the flag.
         silverWithGold = next == SILVER_WITH_GOLD
         metal = silverWithGold ? "gold" : next
-        let options = karatsFor(MetalType(rawValue: next)).map { $0.rawValue }
+        // The karats of the metal stored (silver with gold is gold's), not of the option's name, which lists none.
+        let options = karatsFor(MetalType(rawValue: metal)).map { $0.rawValue }
         if !options.isEmpty && !options.contains(karat) {
             karat = options.contains("21k") ? "21k" : (options.last ?? "")
         }
