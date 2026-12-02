@@ -40,7 +40,7 @@ class InvoicePageTests {
         val item = Fixtures.item(
             extra = mapOf("metalCost" to 70_000.0, "wastageCost" to 5_000.0, "wastagePercentage" to 7.5, "makingCharges" to 12_000.0, "diamondChargesIfAny" to 1_000.0),
         )
-        assertEquals(listOf("Metal 70,000", "Wastage (7.5%) 5,000", "Making 12,000", "Diamonds 1,000"), InvoiceWords.pieceCosts(item))
+        assertEquals(listOf("Gold 70,000", "Wastage (7.5%) 5,000", "Making 12,000", "Diamonds 1,000"), InvoiceWords.pieceCosts(item))
         assertEquals(emptyList(), InvoiceWords.pieceCosts(Fixtures.item()))
     }
 
