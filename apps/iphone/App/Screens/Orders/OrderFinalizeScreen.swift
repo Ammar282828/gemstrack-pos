@@ -264,7 +264,7 @@ struct OrderFinalizeScreen: View {
                                 .font(.house(.caption)).foregroundStyle(.secondary).monospacedDigit()
                         }
                     }
-                    field("Making", row.making, keyboard: .numberPad)
+                    field(makingName(makingLabel: r.item.makingLabel, silverWithGold: r.item.silverWithGold, metalType: r.item.metalType.rawValue), row.making, keyboard: .numberPad)
                 }
                 field("Stones", row.stones, keyboard: .numberPad)
                 field("Diamonds", row.diamonds, keyboard: .numberPad)

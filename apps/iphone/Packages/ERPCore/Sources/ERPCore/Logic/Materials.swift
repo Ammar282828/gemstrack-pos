@@ -57,15 +57,35 @@ public func karatLabel(_ karat: KaratValue?) -> String { karatLabel(karat?.rawVa
 ///   describeMetal("gold", "21k")       → "Gold (21K)"
 ///   describeMetal("palladium", "18k")  → "Palladium (18K)"
 ///   describeMetal("silver", "21k")     → "925 Sterling Silver"   (karat ignored)
-public func describeMetal(_ metalType: String?, _ karat: String? = nil) -> String {
-    let base = metalLabel(metalType)
+/// The metal option a men's ring may take: gold set in silver, priced as its gold (lib/materials.ts SILVER_WITH_GOLD,
+/// owner 2026-12-01). Stored as "gold" with `silverWithGold`.
+public let SILVER_WITH_GOLD = "silver-with-gold"
+/// Only a men's ring offers it, or a piece that already has it (lib/materials.ts MENS_RING_CATEGORY).
+public let MENS_RING_CATEGORY = "cat018"
+
+/// What a piece's bill calls its making line (lib/materials.ts makingName): its own name, "Silver + Making" for silver
+/// with gold, else "Making".
+public func makingName(makingLabel: String? = nil, silverWithGold: Bool = false, metalType: String?) -> String {
+    if let own = makingLabel?.trimmingCharacters(in: .whitespacesAndNewlines), !own.isEmpty { return own }
+    return silverWithGold && metalType == "gold" ? "Silver + Making" : "Making"
+}
+
+/// What a piece's bill calls its metal line: the metal by name ("Gold"), as the shop writes the bill (metalCostName).
+public func metalCostName(_ metalType: String?) -> String {
+    let l = metalLabel(metalType)
+    return l.isEmpty ? "Metal" : l
+}
+
+public func describeMetal(_ metalType: String?, _ karat: String? = nil, silverWithGold: Bool = false) -> String {
+    // A men's ring of gold set in silver: its gold is what is priced and karated.
+    let base = silverWithGold && metalType == "gold" ? "Silver with Gold" : metalLabel(metalType)
     // Palladium is sold at 12k and 18k here, so it reads its karat the same as gold does.
     guard let karat, !karat.isEmpty, metalHasKarat(metalType) else { return base }
     return "\(base) (\(karatLabel(karat)))"
 }
 
-public func describeMetal(_ metalType: MetalType, _ karat: KaratValue? = nil) -> String {
-    describeMetal(metalType.rawValue, karat?.rawValue)
+public func describeMetal(_ metalType: MetalType, _ karat: KaratValue? = nil, silverWithGold: Bool = false) -> String {
+    describeMetal(metalType.rawValue, karat?.rawValue, silverWithGold: silverWithGold)
 }
 
 /// What the three piece models (a sold line, an order's piece, a stocked product) share, which

@@ -177,6 +177,8 @@ enum NewOrderMath {
         var o: [String: Any] = [:]
         o["description"] = trim(p.description)
         o["metalType"] = p.metal
+        // A men's ring of gold set in silver (lib/materials.ts): priced as its gold, the bill says so.
+        if p.silverWithGold && metal == .gold { o["silverWithGold"] = true }
         o["estimatedWeightG"] = num(p.weight)
         o["wastagePercentage"] = num(p.wastage)
         // The piece's money fields in whole rupees, as create-order.ts keeps them (PIECE_MONEY).

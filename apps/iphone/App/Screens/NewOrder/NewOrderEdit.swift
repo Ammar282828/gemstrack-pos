@@ -119,6 +119,7 @@ extension NewOrderPieceDraft {
         platingType = item.platingType ?? ""
         platingNote = item.platingNote ?? ""
         nickelFree = item.nickelFree
+        silverWithGold = item.silverWithGold && item.metalType == .gold
         karigarId = item.karigarId ?? ""
         referenceSku = item.referenceSku ?? ""
         sampleGiven = item.sampleGiven

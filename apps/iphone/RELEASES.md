@@ -113,3 +113,4 @@ cloud session cannot press that button, but it can push. One line per build, new
 - 2026-11-20: ERP 2.8.8 — Posts: tell the AI what to change in a piece's caption (shorter, call it bridal, the stones are amethyst); Rewrite with AI keeps the house's caption layout.
 - 2026-11-24: ERP 2.8.9 — Settings › Connect an AI says which AI each key is locked to (a key works with one AI only).
 - 2026-11-29: ERP 2.9.0 — Print envelope on an order (its Share menu) and on the Orders card's menu: the envelope's sheet alone, to cut and staple (Taheri).
+- 2026-12-02: ERP 2.9.1 — a men's ring can be Silver with gold (gold set in silver, priced as its gold); the order reads "Silver with Gold (21K)" and "Silver + Making", and the metal line names the metal.
