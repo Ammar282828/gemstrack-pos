@@ -296,6 +296,14 @@ writes `apps/iphone/App/Resources/nav-<house>.json`, the Android app reads that 
   hashed static files and keeps the last copy of each page for when the line is gone, pages themselves always network-first
   (a kept shell names chunks a deploy removes — the fault of the worker killed in `public/service-worker.js`); it never
   touches `/api/*`, writes, customer pages or tokened addresses; off with `NEXT_PUBLIC_DISABLE_SW=1` or a `VERSION` bump.
+- **A key typed redraws the box, not the form** (owner, 2026-12-03: "the ipad app starts glitching and not responding during
+  form editing like invoice or order editing"). iPhone/iPad/Mac: a form's text and number boxes are `TypedField`
+  (`NewOrderKit.swift`): the keys stay in the box and reach the form 250 ms after the last one, on Return, when focus leaves,
+  when the box goes, and on `PendingTyping.flush()`, which every save, Start over, Create order and draft keep calls first so
+  nothing typed last is lost. A box bound into a list row finds its row by id, never by its place. Each key used to redraw
+  every section, the totals, the iPad's summary column and the toolbar. A layout that changes with the width keeps the form
+  where it is (`TransactionWorkspace`, `formColumn`, `readableColumn` move a margin or add a column, never choose between two
+  forms), and a photo in a form is decoded once off the main thread (`DataImage`), never `UIImage(data:)` in a body.
 
 ### Loading
 

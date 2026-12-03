@@ -306,6 +306,7 @@ struct SaleForm: View {
     /// The unfinished sale, written now (the app leaving, the screen going).
     func keepNow() {
         guard made == nil, edit == nil, takenByStarted else { return }
+        PendingTyping.flush()
         // A draft opened and left as it was has nothing new to keep.
         if let baseline, draft == baseline { return }
         SaleDraftStore.save(draft, business: biz.id)
@@ -475,6 +476,8 @@ struct SaleForm: View {
     }
 
     func startOver() {
+        // Keys still held go to the sale being thrown away, never into the blank one.
+        PendingTyping.flush()
         SaleDraftStore.clear(business: biz.id)
         WorkDraftSync.sale.drop(business: biz)
         draft = SaleDraft()

@@ -515,8 +515,8 @@ struct StudioBoardEditor: View {
     @ViewBuilder private func imageSections(_ id: String, _ l: MarketingValue) -> some View {
         Section {
             if let data = source(.inset(id)) {
-                if let image = UIImage(data: data) {
-                    Image(uiImage: image).resizable().scaledToFit().frame(maxHeight: 140).clipShape(.rect(cornerRadius: Radius.thumb, style: .continuous)).frame(maxWidth: .infinity)
+                if StudioBitmap.isBitmap(data) {
+                    DataImage(data: data, maxPixel: 560).frame(maxHeight: 140).clipShape(.rect(cornerRadius: Radius.thumb, style: .continuous)).frame(maxWidth: .infinity)
                 } else {
                     // An SVG logo has no bitmap to show; the design itself draws it.
                     Label("A vector logo: no preview here, the design shows it.", systemImage: "doc.richtext").font(.house(.footnote)).foregroundStyle(.secondary)
@@ -622,8 +622,9 @@ struct StudioBoardEditor: View {
 
     @ViewBuilder private var photoPane: some View {
         Section {
-            if let data = pictures[design.asset], let image = UIImage(data: data) {
-                Image(uiImage: image).resizable().scaledToFit().frame(maxHeight: 180).clipShape(.rect(cornerRadius: Radius.thumb, style: .continuous)).frame(maxWidth: .infinity)
+            // Decoded once (DataImage), not at every key typed in the pane.
+            if let data = pictures[design.asset], StudioBitmap.isBitmap(data) {
+                DataImage(data: data, maxPixel: 720).frame(maxHeight: 180).clipShape(.rect(cornerRadius: Radius.thumb, style: .continuous)).frame(maxWidth: .infinity)
                 Text(Self.origin(design.asset)).font(.house(.footnote)).foregroundStyle(.secondary)
             } else {
                 Text(design.asset.isEmpty ? "This design has no photo." : "The photo couldn’t be fetched.").foregroundStyle(.secondary)
@@ -1469,5 +1470,16 @@ struct StudioBoardPhotoPicker: View {
                 items = r["items"].array; problem = nil
             } catch { if !Task.isCancelled { problem = error.localizedDescription } }
         }
+    }
+}
+
+/// Whether bytes are a picture a bitmap can be made of (a JPEG, PNG, WebP, GIF or HEIC), told from their first bytes
+/// without decoding them: an SVG logo is text and has none.
+enum StudioBitmap {
+    static func isBitmap(_ data: Data) -> Bool {
+        let head = data.prefix(256)
+        guard !head.isEmpty else { return false }
+        let text = String(decoding: head, as: UTF8.self).lowercased()
+        return !(text.contains("<svg") || text.hasPrefix("<?xml"))
     }
 }

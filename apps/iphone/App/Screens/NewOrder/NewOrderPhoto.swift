@@ -437,11 +437,11 @@ struct NewOrderPhotoField: View {
 
     @ViewBuilder
     private var preview: some View {
-        if let data, let image = UIImage(data: data) {
+        // Decoded once, shrunk, off the main thread (DataImage): `UIImage(data:)` here decoded the whole photo again
+        // at every key typed in the sheet.
+        if let data {
             HStack(alignment: .top) {
-                Image(uiImage: image)
-                    .resizable()
-                    .scaledToFit()
+                DataImage(data: data, maxPixel: 480)
                     .frame(maxHeight: 140)
                     .clipShape(.rect(cornerRadius: Radius.tile, style: .continuous))
                 Spacer(minLength: 8)

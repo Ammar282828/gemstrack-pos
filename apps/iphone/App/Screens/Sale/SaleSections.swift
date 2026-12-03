@@ -141,7 +141,7 @@ extension SaleForm {
                 }
                 ForEach(f.boxes) { box in
                     LabeledContent(box.label) {
-                        TextField("0", text: rateBinding(box.key))
+                        TypedField("0", text: rateBinding(box.key))
                             .keyboardType(.decimalPad)
                             .multilineTextAlignment(.trailing)
                             .monospacedDigit()
@@ -201,6 +201,17 @@ extension SaleForm {
         }
     }
 
+    /// One box of a payment row, found by the row's id (not its place in the list): a box handing over its last keys
+    /// as its row is taken off writes to nothing rather than to a row that is gone (TypedField).
+    private func paymentBinding(_ id: String, _ field: WritableKeyPath<SalePaymentRow, String>) -> Binding<String> {
+        Binding(
+            get: { draft.payments.first(where: { $0.id == id })?[keyPath: field] ?? "" },
+            set: { text in
+                if let i = draft.payments.firstIndex(where: { $0.id == id }) { draft.payments[i][keyPath: field] = text }
+            }
+        )
+    }
+
     /// A row's field, edited through ERPCore's `applyExchangeRowChange`: grams × rate refills the
     /// amount until someone types one.
     private func exchangeBinding(_ id: String, _ field: ExchangeField) -> Binding<String> {
@@ -217,8 +228,8 @@ extension SaleForm {
         let computed = !row.valueTyped && SaleNumber.value(row.weightG) > 0 && SaleNumber.value(row.ratePerGram) > 0
         return VStack(alignment: .leading, spacing: pt(8)) {
             HStack(spacing: pt(10)) {
-                TextField("What it is (e.g. old ring)", text: exchangeBinding(row.id, .description))
-                TextField("Amount", text: exchangeBinding(row.id, .value).wholeRupees)
+                TypedField("What it is (e.g. old ring)", text: exchangeBinding(row.id, .description))
+                TypedField("Amount", text: exchangeBinding(row.id, .value), clean: PaymentText.whole)
                     .keyboardType(.numberPad)
                     .multilineTextAlignment(.trailing)
                     .monospacedDigit()
@@ -235,10 +246,10 @@ extension SaleForm {
                         .pickerStyle(.menu)
                         .labelsHidden()
                     }
-                    TextField("Grams", text: exchangeBinding(row.id, .weightG))
+                    TypedField("Grams", text: exchangeBinding(row.id, .weightG))
                         .keyboardType(.decimalPad)
                         .multilineTextAlignment(.trailing)
-                    TextField("Rate / g", text: exchangeBinding(row.id, .ratePerGram))
+                    TypedField("Rate / g", text: exchangeBinding(row.id, .ratePerGram))
                         .keyboardType(.decimalPad)
                         .multilineTextAlignment(.trailing)
                 }
@@ -294,7 +305,7 @@ extension SaleForm {
         let single = draft.payments.count < 2
         return VStack(alignment: .leading, spacing: pt(8)) {
             HStack(spacing: pt(10)) {
-                TextField("Amount (PKR)", text: row.amount.wholeRupees)
+                TypedField("Amount (PKR)", text: paymentBinding(row.wrappedValue.id, \.amount), clean: PaymentText.whole)
                     .keyboardType(.numberPad)
                     .monospacedDigit()
                 Button(single ? "Paid in full" : "The rest") { draft.payRest(row.wrappedValue.id, total: f.total) }
@@ -307,7 +318,7 @@ extension SaleForm {
                     ForEach(PaymentMethods.all, id: \.self) { m in Text(m).tag(m) }
                 }
                 .pickerStyle(.menu)
-                TextField(referencePrompt(row.wrappedValue.method), text: row.reference)
+                TypedField(referencePrompt(row.wrappedValue.method), text: paymentBinding(row.wrappedValue.id, \.reference))
                     .multilineTextAlignment(.trailing)
                     .disabled(row.wrappedValue.method == "Cash")
             }
@@ -364,7 +375,7 @@ extension SaleForm {
         let names = session.shop.takenBy
         if names.isEmpty {
             LabeledContent("Taken by") {
-                TextField("Not set", text: $draft.takenBy)
+                TypedField("Not set", text: $draft.takenBy)
                     .multilineTextAlignment(.trailing)
                     .personName()
             }
@@ -385,7 +396,7 @@ extension SaleForm {
         let perGram = SaleNumber.value(draft.costTola) / SALE_GRAMS_PER_TOLA
         let sheetTola = ((book.settings.value?.goldRatePerGram24k ?? 0) * SALE_GRAMS_PER_TOLA).rounded()
         LabeledContent("24k rate now (PKR / tola)") {
-            TextField("For our margin", text: $draft.costTola)
+            TypedField("For our margin", text: $draft.costTola)
                 .keyboardType(.numberPad)
                 .multilineTextAlignment(.trailing)
                 .monospacedDigit()
@@ -450,8 +461,8 @@ extension SaleForm {
                         .foregroundStyle(.secondary)
                 }
             }
-            TextField("Internal note", text: $draft.internalNote,
-                      prompt: Text("Changes still to make, promises given, anything to remember about this sale"), axis: .vertical)
+            TypedField("Internal note", text: $draft.internalNote,
+                      prompt: "Changes still to make, promises given, anything to remember about this sale", axis: .vertical)
                 .lineLimit(2...6)
             // Houses that cost a sale by its gold ask for the 24k rate now (lib/margin.ts); Mina's silver does not.
             if House.margin.rattiLess != nil { costRateRows(f) }
@@ -493,16 +504,16 @@ extension SaleForm {
                         ForEach(known, id: \.self) { a in Button(a) { draft.delivery.address = a } }
                     }
                 }
-                TextField("Delivery address", text: $draft.delivery.address, prompt: Text("House / flat, street, area"), axis: .vertical)
+                TypedField("Delivery address", text: $draft.delivery.address, prompt: "House / flat, street, area", axis: .vertical)
                     .lineLimit(2...4)
-                TextField("City", text: $draft.delivery.city, prompt: Text("Karachi"))
+                TypedField("City", text: $draft.delivery.city, prompt: "Karachi")
                 Toggle("Expected date", isOn: hasExpectedDate)
                 if !draft.delivery.expectedDate.isEmpty {
                     DatePicker("Date", selection: expectedDateBinding, displayedComponents: .date)
                 }
-                TextField("Receiver name", text: $draft.delivery.contactName, prompt: Text("If not the customer"))
+                TypedField("Receiver name", text: $draft.delivery.contactName, prompt: "If not the customer")
                     .personName()
-                TextField("Receiver phone", text: $draft.delivery.contactPhone, prompt: Text("Optional"))
+                TypedField("Receiver phone", text: $draft.delivery.contactPhone, prompt: "Optional")
                     .fieldKind(.telephoneNumber)
                     .keyboardType(.phonePad)
                     .contactPickable { pick in
@@ -510,7 +521,7 @@ extension SaleForm {
                         if let n = pick.nameToFill(over: draft.delivery.contactName) { draft.delivery.contactName = n }
                     }
                 SaleNumberField(label: "Delivery charge (PKR)", text: $draft.delivery.charge, prompt: "0 if free", rupees: true)
-                TextField("Instructions", text: $draft.delivery.notes, prompt: Text("Landmark, timing, gate code"))
+                TypedField("Instructions", text: $draft.delivery.notes, prompt: "Landmark, timing, gate code")
             }
         } header: {
             LedgerHeading(title: "Delivery")
@@ -630,6 +641,7 @@ extension SaleForm {
     var draftsKept: Bool { (book.settings.value?.autoDraftForms ?? true) && !House.isDemo }
 
     func createOrder() {
+        PendingTyping.flush()
         // The order in progress goes to Drafts under its own id (durably); the order made from these pieces is a new draft.
         if let held = NewOrderDraftStore.load(business: biz.id), draftsKept {
             let settings = book.settings.value
@@ -707,7 +719,12 @@ extension SaleForm {
         }
     }
 
-    func save(_ f: SaleFigures) async {
+    func save(_ given: SaleFigures) async {
+        // The last keys still held by a box (TypedField) are the sale's before it is priced and sent: with any handed
+        // over, the figures are worked out again from the sale as it now stands.
+        let f = PendingTyping.flush()
+            ? SaleFigures(draft: draft, settings: book.settings.value, customers: book.customers.items, marginSettings: House.margin)
+            : given
         guard f.canSave, !saving else { return }
         saving = true
         failure = nil

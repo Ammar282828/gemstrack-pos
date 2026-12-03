@@ -18,7 +18,7 @@ struct SaleNumberField: View {
 
     var body: some View {
         LabeledContent(label) {
-            TextField(prompt, text: rupees ? $text.wholeRupees : $text)
+            TypedField(prompt, text: $text, clean: rupees ? PaymentText.whole : nil)
                 .keyboardType(decimal && !rupees ? .decimalPad : .numberPad)
                 .multilineTextAlignment(.trailing)
                 .monospacedDigit()

@@ -179,7 +179,7 @@ struct NewOrderPieceEditor: View {
                 }
             }
             if piece.platingType == "Other" {
-                TextField("Describe the plating", text: $piece.platingNote, prompt: Text("e.g. Rose gold plating"))
+                TypedField("Describe the plating", text: $piece.platingNote, prompt: "e.g. Rose gold plating")
             }
             Toggle("Nickel free", isOn: $piece.nickelFree)
         }
@@ -267,7 +267,7 @@ struct NewOrderPieceEditor: View {
         Toggle("Has diamonds", isOn: $piece.hasDiamonds)
         if piece.hasDiamonds {
             NewOrderNumberRow(title: "Diamonds (PKR)", text: $piece.diamond, rupees: true)
-            TextField("Diamond details", text: $piece.diamondDetails, prompt: Text("e.g. Centre 1ct VVS1, sides 12 × 0.05ct VS2"), axis: .vertical)
+            TypedField("Diamond details", text: $piece.diamondDetails, prompt: "e.g. Centre 1ct VVS1, sides 12 × 0.05ct VS2", axis: .vertical)
                 .lineLimit(2...4)
         }
     }
@@ -277,7 +277,7 @@ struct NewOrderPieceEditor: View {
         Toggle("Add stone details", isOn: $piece.hasStones)
         if piece.hasStones {
             NewOrderNumberRow(title: "Stone weight", text: $piece.stoneWeight, prompt: "e.g. 0.5", unit: "g")
-            TextField("Stone details", text: $piece.stoneDetails, prompt: Text("e.g. 1 × ruby 2ct, 4 × sapphire 0.5ct"), axis: .vertical)
+            TypedField("Stone details", text: $piece.stoneDetails, prompt: "e.g. 1 × ruby 2ct, 4 × sapphire 0.5ct", axis: .vertical)
                 .lineLimit(2...4)
         }
     }
@@ -290,7 +290,7 @@ struct NewOrderPieceEditor: View {
                 Label("Instructions for the karigar", systemImage: "lock.fill")
                     .font(.house(.subheadline))
                     .foregroundStyle(Tone.owed.ink)
-                TextField("Instructions", text: $piece.adminNote, prompt: Text("Stones, plating, sizing, or other specifications"), axis: .vertical)
+                TypedField("Instructions", text: $piece.adminNote, prompt: "Stones, plating, sizing, or other specifications", axis: .vertical)
                     .lineLimit(2...6)
             }
             Picker("Karigar", selection: $piece.karigarId) {
@@ -312,7 +312,7 @@ struct NewOrderPieceEditor: View {
     private var referencesBox: some View {
         Section {
             NewOrderSampleField(piece: $piece)
-            TextField("Reference SKU", text: $piece.referenceSku, prompt: Text("e.g. RIN-123456"))
+            TypedField("Reference SKU", text: $piece.referenceSku, prompt: "e.g. RIN-123456")
                 .textInputAutocapitalization(.characters)
                 .autocorrectionDisabled()
             Toggle("Customer provided a physical sample", isOn: $piece.sampleGiven)

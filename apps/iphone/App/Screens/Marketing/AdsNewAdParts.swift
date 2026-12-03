@@ -218,8 +218,9 @@ struct AdsPhotoRow: View {
 
     @ViewBuilder
     private var thumb: some View {
-        if let d = photo.preview, let img = UIImage(data: d) {
-            Image(uiImage: img).resizable().scaledToFill()
+        // Decoded once and shrunk (DataImage), not at every redraw of the form.
+        if let d = photo.preview {
+            DataImage(data: d, maxPixel: 600, fill: true)
         } else {
             StockImage(imageUrl: photo.thumb ?? photo.url, name: photo.headline.isEmpty ? "Photo" : photo.headline, key: photo.key)
         }

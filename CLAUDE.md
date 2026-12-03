@@ -122,7 +122,7 @@ One line each; the text is in `docs/decisions.md` and `docs/features/`. Add a ne
 - [Number fields](docs/decisions.md#number-fields) — and sale-flow fields show 0 as blank
 - [Hooks](docs/decisions.md#hooks) — the `/orders/add` crash of 2026-09-22
 - [Fonts](docs/decisions.md#fonts) — every face in `src/fonts/`, `next/font/local`; the ERP reads in Inter, headings and figures too (2026-11-06)
-- [Feel of the app](docs/decisions.md#feel-of-the-app) — hidden screens do no work, non-money saves leave at once, failing parts show a Retry card, pressed states everywhere, tokens only; the web's service worker caches static files and keeps pages network-first
+- [Feel of the app](docs/decisions.md#feel-of-the-app) — hidden screens do no work, a key redraws the box not the form (`TypedField`, flushed before a save), non-money saves leave at once, failing parts show a Retry card, pressed states everywhere, tokens only; the web's service worker caches static files and keeps pages network-first
 - [Loading](docs/decisions.md#loading) — a skeleton shaped like the content when its shape is known; the spinning circle only for an action; a busy button keeps its size
 - [Palette](docs/decisions.md#palette) — each house's from its brand, one hue family per house (2026-11-20): Taheri ivory #F4F1EB + gold #85652A / teal-black #0A1111 + gold #CFAA62; Mina ivory #F8F1EE + red #8B1E2D / maroon-black #140B0B + rose #E8A5AE; web, asset catalogue, businesses.json, STORE_PALETTE together
 - [Light and dark](docs/decisions.md#light-and-dark) — the device's choice wins; `theme-default` set outside React

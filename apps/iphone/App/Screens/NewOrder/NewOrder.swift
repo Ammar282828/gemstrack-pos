@@ -448,6 +448,7 @@ struct NewOrder: View {
 
     private func keepNow() {
         guard loaded, created == nil, edit == nil else { return }
+        PendingTyping.flush()
         // A draft opened and left as it was has nothing new to keep.
         if let baseline, draft == baseline { return }
         NewOrderDraftStore.save(draft, now: true, business: biz.id)
@@ -583,6 +584,8 @@ struct NewOrder: View {
     }
 
     private func startOver() {
+        // Keys still held go to the order being thrown away, never into the blank one.
+        PendingTyping.flush()
         NewOrderDraftStore.clear(business: biz.id)
         WorkDraftSync.order.drop(business: biz)
         draft = NewOrderDraft.fresh()
@@ -645,6 +648,8 @@ struct NewOrder: View {
     /// updates a shelf, the new order arrives on it by itself.
     private func save() async {
         guard !saving else { return }
+        // The last keys still held by a box (TypedField) are the form's before anything is read from it.
+        PendingTyping.flush()
         UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
         guard let settings = book.settings.value else {
             tell("The order can't be saved yet", "The shop's rates haven't loaded. Check the connection and try again.")

@@ -228,10 +228,10 @@ private struct StockPieceEditor: View {
             // A fixed-price piece is named by its description (that is what the save writes into its name),
             // so the box that names the piece is whichever one the price mode uses.
             if f.fixed {
-                TextField("Description", text: $f.description, prompt: Text("e.g. Turkish silver ring with onyx stone"), axis: .vertical)
+                TypedField("Description", text: $f.description, prompt: "e.g. Turkish silver ring with onyx stone", axis: .vertical)
                     .lineLimit(2...5)
             } else {
-                TextField("Name", text: $f.name, prompt: Text("Name (optional)"))
+                TypedField("Name", text: $f.name, prompt: "Name (optional)")
             }
             Picker("Metal", selection: $f.metalType) {
                 ForEach(metalOptions, id: \.self) { (m: String) in
@@ -273,7 +273,7 @@ private struct StockPieceEditor: View {
                 }
             }
             if f.platingType == "Other" {
-                TextField("Describe the plating", text: $f.platingNote, prompt: Text("e.g. Rose gold plating"))
+                TypedField("Describe the plating", text: $f.platingNote, prompt: "e.g. Rose gold plating")
             }
             Toggle("Nickel free", isOn: $f.nickelFree)
         }
@@ -396,14 +396,14 @@ private struct StockPieceEditor: View {
             Toggle("Has diamonds", isOn: $f.hasDiamonds)
             if f.hasDiamonds {
                 NewOrderNumberRow(title: "Diamonds (PKR)", text: $f.diamondCharges, prompt: "e.g. 50000", rupees: true)
-                TextField("Diamond details", text: $f.diamondDetails, prompt: Text("e.g. Centre 1ct VVS1, sides 12 × 0.05ct VS2"), axis: .vertical)
+                TypedField("Diamond details", text: $f.diamondDetails, prompt: "e.g. Centre 1ct VVS1, sides 12 × 0.05ct VS2", axis: .vertical)
                     .lineLimit(2...4)
             }
             Toggle("Has other stones", isOn: $f.hasStones)
             if f.hasStones {
                 NewOrderNumberRow(title: "Stone weight", text: $f.stoneWeight, prompt: "e.g. 0.5", unit: "g")
                 NewOrderNumberRow(title: "Stones (PKR)", text: $f.stoneCharges, prompt: "e.g. 15000", rupees: true)
-                TextField("Stone details", text: $f.stoneDetails, prompt: Text("e.g. 1 × ruby 2ct, and 2g gold accent"), axis: .vertical)
+                TypedField("Stone details", text: $f.stoneDetails, prompt: "e.g. 1 × ruby 2ct, and 2g gold accent", axis: .vertical)
                     .lineLimit(2...4)
             }
         }
@@ -494,6 +494,8 @@ private struct StockPieceEditor: View {
     // MARK: Save
 
     private func save() async {
+        // The last keys still held by a box (TypedField) are the piece's before it is sent.
+        PendingTyping.flush()
         guard !saving else { return }
         SaleKeyboard.dismiss()
         if let problem = f.problem {
@@ -859,10 +861,10 @@ extension StockPieceEditor {
                 }
             }
             if f.fixed {
-                TextField("Description", text: $f.description, prompt: Text("e.g. Turkish silver ring with onyx stone"), axis: .vertical)
+                TypedField("Description", text: $f.description, prompt: "e.g. Turkish silver ring with onyx stone", axis: .vertical)
                     .lineLimit(2...5)
             } else {
-                TextField("Name", text: $f.name, prompt: Text("Name (optional)"))
+                TypedField("Name", text: $f.name, prompt: "Name (optional)")
             }
             Picker("Metal", selection: $f.metalType) {
                 ForEach(metalOptions, id: \.self) { (m: String) in
@@ -894,7 +896,7 @@ extension StockPieceEditor {
                 }
             }
             if f.platingType == "Other" {
-                TextField("Describe the plating", text: $f.platingNote, prompt: Text("e.g. Rose gold plating"))
+                TypedField("Describe the plating", text: $f.platingNote, prompt: "e.g. Rose gold plating")
             }
             Toggle("Nickel free", isOn: $f.nickelFree)
         }
@@ -980,14 +982,14 @@ extension StockPieceEditor {
             Toggle("Has diamonds", isOn: $f.hasDiamonds)
             if f.hasDiamonds {
                 NewOrderNumberRow(title: "Diamonds (PKR)", text: $f.diamondCharges, prompt: "e.g. 50000", rupees: true)
-                TextField("Diamond details", text: $f.diamondDetails, prompt: Text("e.g. Centre 1ct VVS1, sides 12 \u{00D7} 0.05ct VS2"), axis: .vertical)
+                TypedField("Diamond details", text: $f.diamondDetails, prompt: "e.g. Centre 1ct VVS1, sides 12 \u{00D7} 0.05ct VS2", axis: .vertical)
                     .lineLimit(2...4)
             }
             Toggle("Has other stones", isOn: $f.hasStones)
             if f.hasStones {
                 NewOrderNumberRow(title: "Stone weight", text: $f.stoneWeight, prompt: "e.g. 0.5", unit: "g")
                 NewOrderNumberRow(title: "Stones (PKR)", text: $f.stoneCharges, prompt: "e.g. 15000", rupees: true)
-                TextField("Stone details", text: $f.stoneDetails, prompt: Text("e.g. 1 \u{00D7} ruby 2ct, and 2g gold accent"), axis: .vertical)
+                TypedField("Stone details", text: $f.stoneDetails, prompt: "e.g. 1 \u{00D7} ruby 2ct, and 2g gold accent", axis: .vertical)
                     .lineLimit(2...4)
             }
         }

@@ -439,17 +439,24 @@ enum StockImageDecoder {
 struct DataImage: View {
     let data: Data
     var maxPixel = 1600
+    /// Filling its frame (a thumbnail cropped to a square) rather than fitting in it.
+    var fill = false
     @State private var image: UIImage?
 
     var body: some View {
         Group {
             if let image {
-                Image(uiImage: image).resizable().scaledToFit()
+                if fill {
+                    Image(uiImage: image).resizable().scaledToFill()
+                } else {
+                    Image(uiImage: image).resizable().scaledToFit()
+                }
             } else {
-                Rectangle().fill(.quaternary).frame(height: 240)
+                Rectangle().fill(.quaternary).frame(height: fill ? nil : 240)
             }
         }
-        .task(id: data.count) {
+        // Keyed by the bytes, cheaply (size, first and last bytes): a new picture of the same size is drawn too.
+        .task(id: [data.count, data.prefix(64).hashValue, data.suffix(64).hashValue]) {
             let bytes = data
             let px = maxPixel
             image = await Task.detached(priority: .userInitiated) { () -> UIImage? in

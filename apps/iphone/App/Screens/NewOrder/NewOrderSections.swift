@@ -68,7 +68,7 @@ struct NewOrderCustomerSection: View {
     private var takenByRow: some View {
         if takenBy.isEmpty {
             LabeledContent("Taken by") {
-                TextField("Taken by", text: $draft.takenBy, prompt: Text("Not set"))
+                TypedField("Taken by", text: $draft.takenBy, prompt: "Not set")
                     .personName()
                     .multilineTextAlignment(.trailing)
                     .textInputAutocapitalization(.words)
@@ -219,7 +219,7 @@ struct NewOrderRatesSection: View {
             Section {
                 ForEach(boxes) { box in
                     LabeledContent(box.label) {
-                        TextField(box.label, text: binding(box.key), prompt: Text("0"))
+                        TypedField(box.label, text: binding(box.key), prompt: "0")
                             .keyboardType(.decimalPad)
                             .multilineTextAlignment(.trailing)
                             .monospacedDigit()
@@ -363,9 +363,9 @@ struct NewOrderExchangeSection: View {
         let showDetails = opened.contains(row.id) || !row.karat.isEmpty || !row.weightG.isEmpty || !row.ratePerGram.isEmpty
         VStack(alignment: .leading, spacing: pt(8)) {
             AdaptiveStack(spacing: pt(10), alignment: .firstTextBaseline) {
-                TextField("What it is", text: text(row.id, { $0.description }, { ExchangeRowPatch(description: $0) }),
-                          prompt: Text("What it is (e.g. old ring)"))
-                TextField("Amount", text: text(row.id, { $0.value }, { ExchangeRowPatch(value: $0) }).wholeRupees, prompt: Text("Amount"))
+                TypedField("What it is", text: text(row.id, { $0.description }, { ExchangeRowPatch(description: $0) }),
+                          prompt: "What it is (e.g. old ring)")
+                TypedField("Amount", text: text(row.id, { $0.value }, { ExchangeRowPatch(value: $0) }), prompt: "Amount", clean: PaymentText.whole)
                     .keyboardType(.numberPad)
                     .multilineTextAlignment(.trailing)
                     .monospacedDigit()
@@ -408,11 +408,11 @@ struct NewOrderExchangeSection: View {
                 }
                 .labelsHidden()
             }
-            TextField("Grams", text: text(row.id, { $0.weightG }, { ExchangeRowPatch(weightG: $0) }), prompt: Text("Grams"))
+            TypedField("Grams", text: text(row.id, { $0.weightG }, { ExchangeRowPatch(weightG: $0) }), prompt: "Grams")
                 .keyboardType(.decimalPad)
                 .multilineTextAlignment(.trailing)
                 .monospacedDigit()
-            TextField("Rate", text: text(row.id, { $0.ratePerGram }, { ExchangeRowPatch(ratePerGram: $0) }), prompt: Text("Rate / g"))
+            TypedField("Rate", text: text(row.id, { $0.ratePerGram }, { ExchangeRowPatch(ratePerGram: $0) }), prompt: "Rate / g")
                 .keyboardType(.decimalPad)
                 .multilineTextAlignment(.trailing)
                 .monospacedDigit()
@@ -433,7 +433,7 @@ struct NewOrderNotesSection: View {
     var body: some View {
         Sliced(draft.notes) {
             Section {
-                TextField("Notes", text: $draft.notes, prompt: Text("Anything the shop should remember"), axis: .vertical)
+                TypedField("Notes", text: $draft.notes, prompt: "Anything the shop should remember", axis: .vertical)
                     .lineLimit(2...6)
             } header: {
                 LedgerHeading(title: "Notes")
@@ -492,18 +492,18 @@ struct NewOrderDeliverySection: View {
                 Label("Addresses on file (\(offered.count))", systemImage: "mappin.and.ellipse")
             }
         }
-        TextField("Address", text: $draft.deliveryAddress, prompt: Text("House / flat, street, area"), axis: .vertical)
+        TypedField("Address", text: $draft.deliveryAddress, prompt: "House / flat, street, area", axis: .vertical)
             .lineLimit(2...4)
         LabeledContent("City") {
-            TextField("City", text: $draft.deliveryCity, prompt: Text("Karachi"))
+            TypedField("City", text: $draft.deliveryCity, prompt: "Karachi")
         }
         LabeledContent("Receiver") {
-            TextField("Receiver's name", text: $draft.deliveryName, prompt: Text("If not the customer"))
+            TypedField("Receiver's name", text: $draft.deliveryName, prompt: "If not the customer")
                 .personName()
                 .textInputAutocapitalization(.words)
         }
         LabeledContent("Receiver's phone") {
-            TextField("Receiver's phone", text: $draft.deliveryPhone, prompt: Text("Optional"))
+            TypedField("Receiver's phone", text: $draft.deliveryPhone, prompt: "Optional")
                 .fieldKind(.telephoneNumber)
                 .keyboardType(.phonePad)
                 .contactPickable { pick in
@@ -513,7 +513,7 @@ struct NewOrderDeliverySection: View {
         }
         NewOrderNumberRow(title: "Delivery charge (PKR)", text: $draft.deliveryCharge, prompt: "0 if free", rupees: true)
         LabeledContent("Instructions") {
-            TextField("Instructions", text: $draft.deliveryNotes, prompt: Text("Landmark, timing, gate"))
+            TypedField("Instructions", text: $draft.deliveryNotes, prompt: "Landmark, timing, gate")
         }
         Toggle("Expected on a day", isOn: expectedOn)
         if !draft.deliveryExpected.isEmpty {
@@ -545,7 +545,7 @@ struct NewOrderMarginSection: View {
     var body: some View {
         Section {
             LabeledContent {
-                TextField("24k rate", text: $draft.costTola, prompt: Text("Leave empty for \(assumedPercent)%"))
+                TypedField("24k rate", text: $draft.costTola, prompt: "Leave empty for \(assumedPercent)%")
                     .keyboardType(.decimalPad)
                     .multilineTextAlignment(.trailing)
                     .monospacedDigit()

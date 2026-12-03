@@ -379,7 +379,9 @@ struct ReadableColumn: ViewModifier {
             }
         }
         // Measured outside the margin, so the margin never feeds back into the width it is worked from.
-        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
+        .onGeometryChange(for: CGFloat.self) { $0.size.width.rounded() } action: { now in
+            if now != width { width = now }
+        }
     }
 }
 

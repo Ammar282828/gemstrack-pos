@@ -98,26 +98,32 @@ struct TransactionWorkspace<Editor: View, Review: View, Footer: View>: View {
     @State private var width: CGFloat = 0
 
     var body: some View {
-        Group {
-            if width == 0 {
-                Color.clear
-            } else if width >= 820 && !typeSize.isAccessibilitySize {
-                HStack(spacing: 0) {
-                    editor().scrollContentBackground(.hidden).background(Theme.ground).frame(maxWidth: .infinity)
-                    Divider()
-                    VStack(spacing: 0) {
-                        ScrollView { review().padding(pt(20)) }
-                        footer()
-                    }
-                    .frame(width: min(380, width * 0.35))
-                    .background(Theme.ground)
+        let wide = width >= 820 && !typeSize.isAccessibilitySize
+        // One place for the editor whatever the width: the summary column comes and goes beside it. Choosing between two
+        // layouts (and drawing nothing on the first pass) made a new form whenever the width crossed the line or the page
+        // first appeared, so the box being typed in lost the keyboard and the form jumped to its top (an iPad turned, a
+        // window resized; owner, 2026-12-03: "glitching and not responding during form editing").
+        HStack(spacing: 0) {
+            editor().scrollContentBackground(.hidden).background(Theme.ground)
+                .frame(maxWidth: .infinity)
+                .safeAreaBar(edge: .bottom, spacing: 0) {
+                    if !wide { footer() }
                 }
-            } else {
-                editor().scrollContentBackground(.hidden).background(Theme.ground)
-                    .safeAreaBar(edge: .bottom, spacing: 0) { footer() }
+            if wide {
+                Divider()
+                VStack(spacing: 0) {
+                    ScrollView { review().padding(pt(20)) }
+                    footer()
+                }
+                .frame(width: min(380, width * 0.35))
+                .background(Theme.ground)
             }
         }
-        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
+        // Until the width is known, nothing shows (the form is laid out once, not narrow and then wide).
+        .opacity(width == 0 ? 0 : 1)
+        .onGeometryChange(for: CGFloat.self) { $0.size.width.rounded() } action: { now in
+            if now != width { width = now }
+        }
     }
 }
 

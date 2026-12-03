@@ -317,7 +317,7 @@ struct StudioMaker: View {
                 Button("Restage") { imageAI("restage", ["sceneId": scene, "scene": photoBrief, "aspect": model.formatInfo.s("ai", "4:5")]) }.disabled(scene.isEmpty && photoBrief.isEmpty)
                 if model.direction != .null { MarketingDetails(fields: model.direction.object.mapValues(\.any)) }
                 if model.painted != .null {
-                    if let bytes = Data(base64Encoded: model.painted["image"].s("data")), let image = UIImage(data: bytes) { Image(uiImage: image).resizable().scaledToFit().frame(maxHeight: 360) }
+                    if let bytes = Data(base64Encoded: model.painted["image"].s("data")) { DataImage(data: bytes, maxPixel: 1440).frame(maxHeight: 360) }
                     MarketingDetails(fields: model.painted.object.filter { $0.key != "image" }.mapValues(\.any))
                     Button("Use this version") { Task { await model.usePainted() } }
                     Button("Discard version", role: .destructive) {
