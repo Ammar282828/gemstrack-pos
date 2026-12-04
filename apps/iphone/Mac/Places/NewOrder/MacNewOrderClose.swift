@@ -74,7 +74,11 @@ final class MacNewOrderCloseProxy: NSObject, NSWindowDelegate {
     }
 
     func windowShouldClose(_ sender: NSWindow) -> Bool {
-        if !changed { return original?.windowShouldClose?(sender) ?? true }
+        // Keys a box still holds (TypedField hands them to the form at a pause) are a change the form has not seen yet:
+        // ⌘W straight after typing would otherwise close without asking and lose them. Handed over now, they are saved
+        // if Save is chosen.
+        let held = PendingTyping.flush()
+        if !changed && !held { return original?.windowShouldClose?(sender) ?? true }
         if asking { return false }
         asking = true
         let alert = NSAlert()
