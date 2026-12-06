@@ -81,7 +81,7 @@ internal fun CustomerSection(
         // Counted by name, so the list is fixed and "Ammar" typed three ways is not three people to a filter
         // (taken-by-picker.tsx). It starts on the signed-in person, and always shows who it is.
         if (takenBy.isEmpty()) {
-            FieldRow("Taken by", d.takenBy, { t -> holder.edit { this.takenBy = t } }, prompt = "Not set", capitalization = KeyboardCapitalization.Words)
+            FieldRow("Taken by", d.takenBy, { t -> holder.type { this.takenBy = t } }, prompt = "Not set", capitalization = KeyboardCapitalization.Words, typed = true)
         } else {
             PickerRow("Taken by", d.takenBy, listOf("" to "Not set") + takenBy.map { it to it }) { name -> holder.edit { this.takenBy = name } }
         }
@@ -160,7 +160,7 @@ internal fun RatesSection(holder: DraftHolder, settings: Settings?) {
         footer = NewOrderLogic.ratesFooter(NewOrderLogic.hasPalladium(d), silver),
     ) {
         boxes.forEach { box ->
-            NumberRow(box.label, d.rates[box.key.name] ?: "", { t -> holder.edit { rates[box.key.name] = t } }, prompt = "0")
+            NumberRow(box.label, d.rates[box.key.name] ?: "", { t -> holder.type { rates[box.key.name] = t } }, prompt = "0", typed = true)
         }
         if (settings != null && NewOrderLogic.ratesDiffer(d, settings)) {
             ActionRow("Use today's rates", onClick = { holder.edit { rates = LinkedHashMap(NewOrderMath.todaysRates(settings)) } })
@@ -186,12 +186,12 @@ internal fun PrintedSection(holder: DraftHolder) {
 internal fun PaymentSection(holder: DraftHolder, totals: NewOrderMath.Totals) {
     val d = holder.read()
     FormCard(title = "Payment", footer = "The discount is carried onto the invoice when this order is finalised.") {
-        NumberRow("Discount (PKR)", d.discount, { t -> holder.edit { discount = t } }, rupees = true)
+        NumberRow("Discount (PKR)", d.discount, { t -> holder.type { discount = t } }, rupees = true, typed = true)
         // order-form.tsx: the bill before any discount is the pieces less the exchange (the advance is a payment).
         RoundOffChips(totals.subtotal - totals.exchange, totals.discount, Modifier.padding(horizontal = 16.dp, vertical = 4.dp)) { n ->
             holder.edit { discount = NewOrderFormat.rupeeBox(n) }
         }
-        NumberRow("Advance paid (PKR)", d.advance, { t -> holder.edit { advance = t } }, rupees = true)
+        NumberRow("Advance paid (PKR)", d.advance, { t -> holder.type { advance = t } }, rupees = true, typed = true)
         if (NewOrderFormat.num(d.advance) > 0) {
             PickerRow("Paid by", d.advanceMethod, listOf("" to "Not recorded") + PaymentMethods.all.map { it to it }) { m -> holder.edit { advanceMethod = m } }
         }
@@ -293,7 +293,7 @@ private fun KaratMenu(karat: String, onPick: (String) -> Unit) {
 internal fun NotesSection(holder: DraftHolder) {
     val d = holder.read()
     FormCard(title = "Notes", footer = "Kept with the order and carried to its invoice as a note for the shop. Never printed.") {
-        WideFieldRow("Notes", d.notes, { t -> holder.edit { notes = t } }, prompt = "Anything the shop should remember", minLines = 2, maxLines = 6)
+        WideFieldRow("Notes", d.notes, { t -> holder.type { notes = t } }, prompt = "Anything the shop should remember", minLines = 2, maxLines = 6, typed = true)
     }
 }
 
@@ -314,9 +314,9 @@ internal fun DeliverySection(
         } else if (offered.size > 1) {
             AddressesMenu(offered) { a -> holder.edit { deliveryAddress = a } }
         }
-        WideFieldRow("Address", d.deliveryAddress, { t -> holder.edit { deliveryAddress = t } }, prompt = "House / flat, street, area", minLines = 2, maxLines = 4)
-        FieldRow("City", d.deliveryCity, { t -> holder.edit { deliveryCity = t } }, prompt = "Karachi", capitalization = KeyboardCapitalization.Words)
-        FieldRow("Receiver", d.deliveryName, { t -> holder.edit { deliveryName = t } }, prompt = "If not the customer", capitalization = KeyboardCapitalization.Words)
+        WideFieldRow("Address", d.deliveryAddress, { t -> holder.type { deliveryAddress = t } }, prompt = "House / flat, street, area", minLines = 2, maxLines = 4, typed = true)
+        FieldRow("City", d.deliveryCity, { t -> holder.type { deliveryCity = t } }, prompt = "Karachi", capitalization = KeyboardCapitalization.Words, typed = true)
+        FieldRow("Receiver", d.deliveryName, { t -> holder.type { deliveryName = t } }, prompt = "If not the customer", capitalization = KeyboardCapitalization.Words, typed = true)
         FieldRow(
             "Receiver's phone", d.deliveryPhone, { t -> holder.edit { deliveryPhone = t } }, prompt = "Optional", keyboardType = KeyboardType.Phone,
             // The number from Contacts; the name too when its box is empty, never over one typed.
@@ -329,8 +329,8 @@ internal fun DeliverySection(
                 }
             },
         )
-        NumberRow("Delivery charge (PKR)", d.deliveryCharge, { t -> holder.edit { deliveryCharge = t } }, prompt = "0 if free", rupees = true)
-        FieldRow("Instructions", d.deliveryNotes, { t -> holder.edit { deliveryNotes = t } }, prompt = "Landmark, timing, gate", capitalization = KeyboardCapitalization.Sentences)
+        NumberRow("Delivery charge (PKR)", d.deliveryCharge, { t -> holder.type { deliveryCharge = t } }, prompt = "0 if free", rupees = true, typed = true)
+        FieldRow("Instructions", d.deliveryNotes, { t -> holder.type { deliveryNotes = t } }, prompt = "Landmark, timing, gate", capitalization = KeyboardCapitalization.Sentences, typed = true)
         ToggleRow("Expected on a day", d.deliveryExpected.isNotEmpty()) { on -> holder.edit { deliveryExpected = if (on) NewOrderDay.today else "" } }
         if (d.deliveryExpected.isNotEmpty()) DateRow("Expected", d.deliveryExpected) { day -> holder.edit { deliveryExpected = day } }
     }
@@ -363,7 +363,7 @@ internal fun MarginSection(holder: DraftHolder, settings: Settings?, totals: () 
     val perGram = NewOrderMath.costRatePerGram(d)
     val sheetTola = NewOrderLogic.sheetTola(settings)
     FormCard(title = "Our margin (shop only)", footer = "Never printed, and never on anything the customer sees.") {
-        NumberRow("24k rate now (per tola)", d.costTola, { t -> holder.edit { costTola = t } }, prompt = "Leave empty for ${NewOrderLogic.assumedPercent(house)}%")
+        NumberRow("24k rate now (per tola)", d.costTola, { t -> holder.type { costTola = t } }, prompt = "Leave empty for ${NewOrderLogic.assumedPercent(house)}%", typed = true)
         Row(Modifier.fillMaxWidth().formRow(), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.Top) {
             Icon(Symbols.Lock, null, Modifier.padding(top = 2.dp).size(16.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
             Text(NewOrderLogic.rateWords(perGram, house), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)

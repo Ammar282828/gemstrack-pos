@@ -134,7 +134,22 @@ internal fun QuietField(
     onFocus: ((Boolean) -> Unit)? = null,
     /** False shows the figure in the quiet ink and takes no typing (a weight the bill was priced from). */
     enabled: Boolean = true,
+    /**
+     * The box keeps its own text, for a form that hears keys after a pause (DraftHolder.type): what shows is what was
+     * typed (through [filter]), and a change from outside (a chip, a scan, Start over) replaces it.
+     */
+    typed: Boolean = false,
+    filter: (String) -> String = { it },
 ) {
+    // `seen` is the form's value the box last heard: while keys wait, the form still says the old one, which is no
+    // change; a value that differs from it came from outside and replaces what the box holds.
+    var own by remember { mutableStateOf(value) }
+    var seen by remember { mutableStateOf(value) }
+    var seenTold by remember { mutableStateOf(-1) }
+    val told = if (typed) TypingTold.count else 0
+    if (typed && (value != seen || told != seenTold)) { seen = value; seenTold = told; own = value }
+    val shown = if (typed) own else value
+    val take: (String) -> Unit = if (typed) { t -> val f = filter(t); own = f; onChange(f) } else onChange
     val focus = LocalFocusManager.current
     val ink = if (enabled) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant
     val style: TextStyle = MaterialTheme.typography.bodyLarge.copy(
@@ -142,8 +157,8 @@ internal fun QuietField(
         textAlign = if (end) TextAlign.End else TextAlign.Start,
     )
     BasicTextField(
-        value = value,
-        onValueChange = onChange,
+        value = shown,
+        onValueChange = take,
         enabled = enabled,
         modifier = modifier
             .let { m -> if (label != null) m.semantics { contentDescription = label } else m }
@@ -162,7 +177,7 @@ internal fun QuietField(
         keyboardActions = KeyboardActions(onDone = { focus.clearFocus() }),
         decorationBox = { inner ->
             Box(contentAlignment = if (end) Alignment.CenterEnd else Alignment.CenterStart) {
-                if (value.isEmpty() && placeholder.isNotEmpty()) {
+                if (shown.isEmpty() && placeholder.isNotEmpty()) {
                     Text(
                         placeholder,
                         style = style.copy(color = erp.app.ui.theme.ErpColors.quiet),
@@ -191,11 +206,15 @@ internal fun FieldRow(
     onFocus: ((Boolean) -> Unit)? = null,
     trailing: (@Composable () -> Unit)? = null,
     enabled: Boolean = true,
+    /** The form hears keys after a pause (DraftHolder.type): the box keeps its own text meanwhile. */
+    typed: Boolean = false,
+    filter: (String) -> String = { it },
 ) {
     val field: @Composable (Modifier) -> Unit = { m ->
         QuietField(
             value, onChange, m, placeholder = prompt, keyboardType = keyboardType, capitalization = capitalization,
             autoCorrect = !number, end = !isLargeText(), label = title, onFocus = onFocus, enabled = enabled,
+            typed = typed, filter = filter,
         )
     }
     if (isLargeText()) {
@@ -225,9 +244,15 @@ internal fun FieldRow(
  * weights, rates and percentages keep their decimals.
  */
 @Composable
-internal fun NumberRow(title: String, value: String, onChange: (String) -> Unit, prompt: String = "", unit: String? = null, rupees: Boolean = false) {
-    if (rupees) FieldRow(title, PaymentText.whole(value), { onChange(PaymentText.whole(it)) }, prompt = prompt, unit = unit, number = true, keyboardType = KeyboardType.Number)
-    else FieldRow(title, value, onChange, prompt = prompt, unit = unit, number = true)
+internal fun NumberRow(title: String, value: String, onChange: (String) -> Unit, prompt: String = "", unit: String? = null, rupees: Boolean = false, typed: Boolean = false) {
+    if (rupees) {
+        FieldRow(
+            title, PaymentText.whole(value), { onChange(PaymentText.whole(it)) }, prompt = prompt, unit = unit, number = true,
+            keyboardType = KeyboardType.Number, typed = typed, filter = PaymentText::whole,
+        )
+    } else {
+        FieldRow(title, value, onChange, prompt = prompt, unit = unit, number = true, typed = typed)
+    }
 }
 
 /** A text box across the row, for what runs long (a description, notes, an address). */
@@ -240,11 +265,12 @@ internal fun WideFieldRow(
     minLines: Int = 2,
     maxLines: Int = 6,
     capitalization: KeyboardCapitalization = KeyboardCapitalization.Sentences,
+    typed: Boolean = false,
 ) {
     Column(Modifier.fillMaxWidth().formRow()) {
         QuietField(
             value, onChange, Modifier.fillMaxWidth(), placeholder = prompt, singleLine = false, minLines = minLines,
-            maxLines = maxLines, capitalization = capitalization, label = title,
+            maxLines = maxLines, capitalization = capitalization, label = title, typed = typed,
         )
     }
 }

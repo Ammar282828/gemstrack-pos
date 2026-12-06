@@ -163,6 +163,7 @@ private fun PieceEditorBody(
     var confirmRemove by remember { mutableStateOf(false) }
     var wastageOther by remember { mutableStateOf(false) }
     fun edit(block: erp.core.entry.NewOrderPieceDraft.() -> Unit) = holder.editPiece(pieceId, block)
+    fun type(block: erp.core.entry.NewOrderPieceDraft.() -> Unit) = holder.typePiece(pieceId, block)
 
     TransactionWorkspace(
         editor = {
@@ -173,7 +174,7 @@ private fun PieceEditorBody(
                 // The piece
                 FormCard(title = "The piece") {
                     PickerRow("Category", piece.category, listOf("" to "None") + NewOrderWords.categories.map { it.id to it.label }) { c -> edit { category = c } }
-                    WideFieldRow("Description", piece.description, { t -> edit { description = t } }, prompt = "e.g. Custom ring with ruby stone", minLines = 2, maxLines = 5)
+                    WideFieldRow("Description", piece.description, { t -> type { description = t } }, prompt = "e.g. Custom ring with ruby stone", minLines = 2, maxLines = 5, typed = true)
                     // What this shop has already written for this category, and its stone combos: tap to fill.
                     DescribeSuggestions(piece.description, piece.category) { t -> edit { description = t } }
                     // A men's ring may be silver with gold: gold set in silver, priced as its gold (lib/materials.ts; owner, 2026-12-01).
@@ -202,7 +203,7 @@ private fun PieceEditorBody(
                     if (metal == MetalType.silver) {
                         PickerRow("Plating", piece.platingType, listOf("" to "No plating") + NewOrderWords.platings.map { it to it }) { p -> edit { platingType = p } }
                         if (piece.platingType == "Other") {
-                            FieldRow("Plating", piece.platingNote, { t -> edit { platingNote = t } }, prompt = "e.g. Rose gold plating")
+                            FieldRow("Plating", piece.platingNote, { t -> type { platingNote = t } }, prompt = "e.g. Rose gold plating", typed = true)
                         }
                         ToggleRow("Nickel free", piece.nickelFree) { on -> edit { nickelFree = on } }
                     }
@@ -242,29 +243,29 @@ private fun PieceEditorBody(
                         }
                     }
                     if (piece.manual) {
-                        NumberRow("Price (PKR)", piece.manualPrice, { t -> edit { manualPrice = t } }, prompt = "The agreed total", rupees = true)
+                        NumberRow("Price (PKR)", piece.manualPrice, { t -> type { manualPrice = t } }, prompt = "The agreed total", rupees = true, typed = true)
                     } else {
                         // Weight and wastage together: the two numbers the metal price is made from. Silver's rate already
                         // holds its making and wastage, so silver asks for neither (decisions.md "Order to invoice").
-                        NumberRow("Weight", piece.weight, { t -> edit { weight = t } }, unit = "g")
+                        NumberRow("Weight", piece.weight, { t -> type { weight = t } }, unit = "g", typed = true)
                         if (takesWastageAndMaking(metal)) {
                             // 10 / 12 / 15 / 25 or Other: Other opens the percentage and grams boxes.
                             WastageChips(piece.wastage, wastageOther, { t -> edit { wastage = t } }, { wastageOther = it })
                             if (WastagePicks.reveals(piece.wastage, wastageOther)) {
                                 WastageRow(piece.wastage, { t -> edit { wastage = t } }, piece.weightValue, piece.stoneWeightValue)
                             }
-                            NumberRow(erp.core.logic.makingName(piece.makingLabel, piece.silverWithGold, piece.metal) + " (PKR)", piece.making, { t -> edit { making = t } }, rupees = true)
+                            NumberRow(erp.core.logic.makingName(piece.makingLabel, piece.silverWithGold, piece.metal) + " (PKR)", piece.making, { t -> type { making = t } }, rupees = true, typed = true)
                         }
-                        NumberRow("Stones (PKR)", piece.stones, { t -> edit { stones = t } }, rupees = true)
+                        NumberRow("Stones (PKR)", piece.stones, { t -> type { stones = t } }, rupees = true, typed = true)
                         ToggleRow("Has diamonds", piece.hasDiamonds) { on -> edit { hasDiamonds = on } }
                         if (piece.hasDiamonds) {
-                            NumberRow("Diamonds (PKR)", piece.diamond, { t -> edit { diamond = t } }, rupees = true)
-                            WideFieldRow("Diamond details", piece.diamondDetails, { t -> edit { diamondDetails = t } }, prompt = "e.g. Centre 1ct VVS1, sides 12 × 0.05ct VS2", minLines = 2, maxLines = 4)
+                            NumberRow("Diamonds (PKR)", piece.diamond, { t -> type { diamond = t } }, rupees = true, typed = true)
+                            WideFieldRow("Diamond details", piece.diamondDetails, { t -> type { diamondDetails = t } }, prompt = "e.g. Centre 1ct VVS1, sides 12 × 0.05ct VS2", minLines = 2, maxLines = 4, typed = true)
                         }
                         ToggleRow("Add stone details", piece.hasStones) { on -> edit { hasStones = on } }
                         if (piece.hasStones) {
-                            NumberRow("Stone weight", piece.stoneWeight, { t -> edit { stoneWeight = t } }, prompt = "e.g. 0.5", unit = "g")
-                            WideFieldRow("Stone details", piece.stoneDetails, { t -> edit { stoneDetails = t } }, prompt = "e.g. 1 × ruby 2ct, 4 × sapphire 0.5ct", minLines = 2, maxLines = 4)
+                            NumberRow("Stone weight", piece.stoneWeight, { t -> type { stoneWeight = t } }, prompt = "e.g. 0.5", unit = "g", typed = true)
+                            WideFieldRow("Stone details", piece.stoneDetails, { t -> type { stoneDetails = t } }, prompt = "e.g. 1 × ruby 2ct, 4 × sapphire 0.5ct", minLines = 2, maxLines = 4, typed = true)
                         }
                     }
                 }
@@ -275,7 +276,7 @@ private fun PieceEditorBody(
                         Icon(Symbols.Lock, null, Modifier.size(16.dp), tint = Tone.owed.color())
                         Text("Instructions for the karigar", style = MaterialTheme.typography.bodyMedium, color = Tone.owed.color())
                     }
-                    WideFieldRow("Instructions", piece.adminNote, { t -> edit { adminNote = t } }, prompt = "Stones, plating, sizing, or other specifications", minLines = 2, maxLines = 6)
+                    WideFieldRow("Instructions", piece.adminNote, { t -> type { adminNote = t } }, prompt = "Stones, plating, sizing, or other specifications", minLines = 2, maxLines = 6, typed = true)
                     PickerRow("Karigar", piece.karigarId, listOf("" to "No karigar yet") + karigars.map { it.id to it.name }) { k -> edit { karigarId = k } }
                     if (editingOrder) ToggleRow("Piece is finished", piece.isCompleted) { on -> edit { isCompleted = on } }
                 }

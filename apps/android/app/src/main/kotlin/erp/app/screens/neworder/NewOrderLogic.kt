@@ -46,6 +46,17 @@ import kotlin.math.floor
  * subscribes it. Kept stable so a section that is given the holder is redrawn only when the draft changes.
  */
 @Stable
+/**
+ * Moves each time a form is told of a change. A typed box (QuietField's `typed`) then takes the form's value as the
+ * truth again: between tells the box leads, at a tell the draft (which every key already reached) does.
+ */
+object TypingTold {
+    var count by mutableIntStateOf(0)
+}
+
+/** How long the keys rest before the form hears them (TypedField's 250 ms). */
+const val TYPING_PAUSE_MS = 250L
+
 class DraftHolder(initial: NewOrderDraft) {
     private var current by mutableStateOf(initial)
     private var revision by mutableIntStateOf(0)
@@ -59,10 +70,11 @@ class DraftHolder(initial: NewOrderDraft) {
     /** The draft without subscribing (a save, a debounced keep). */
     val now: NewOrderDraft get() = current
 
-    /** Changes the draft in place and tells every reader. */
+    /** Changes the draft in place and tells every reader (and any typing still waiting to be told, with it). */
     fun edit(block: NewOrderDraft.() -> Unit) {
+        pause.removeCallbacks(tell)
         current.block()
-        revision += 1
+        told()
     }
 
     /** One piece, by id. */
@@ -70,10 +82,35 @@ class DraftHolder(initial: NewOrderDraft) {
         edit { pieces.firstOrNull { it.id == id }?.block() }
     }
 
+    /**
+     * A key typed in a box (decisions.md "Feel of the app": a key redraws the box, not the form). The draft takes the
+     * change at once, so a save, Start over or the keep on leaving always reads what was typed; only telling the
+     * readers waits for a [TYPING_PAUSE_MS] pause, so the form (totals, the piece list) redraws once per pause, not per key.
+     * The box itself shows its own text meanwhile (QuietField's `typed`). (TypedField in NewOrderKit.swift.)
+     */
+    fun type(block: NewOrderDraft.() -> Unit) {
+        current.block()
+        pause.removeCallbacks(tell)
+        pause.postDelayed(tell, TYPING_PAUSE_MS)
+    }
+
+    fun typePiece(id: UUID, block: NewOrderPieceDraft.() -> Unit) {
+        type { pieces.firstOrNull { it.id == id }?.block() }
+    }
+
+    private val pause = android.os.Handler(android.os.Looper.getMainLooper())
+    private val tell = Runnable { told() }
+
+    private fun told() {
+        revision += 1
+        TypingTold.count += 1
+    }
+
     /** A whole new draft (start over, an order that began elsewhere). */
     fun replace(next: NewOrderDraft) {
+        pause.removeCallbacks(tell)
         current = next
-        revision += 1
+        told()
     }
 
     /** Moves on with every change: a debounce keys on it. */
