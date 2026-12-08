@@ -41,9 +41,9 @@ export const WORKSHOP_OPS: OpRoles = {
   setStockJobGiven: ['owner'],
   updateStockJobDetails: ['owner'],
   deleteStockJob: ['owner'],
-  setInvoicePieceKarigar: ['owner'],
-  setInvoicePieceDone: ['owner'],
-  setInvoicePieceGiven: ['owner'],
+  setInvoicePieceKarigar: ['owner', 'staff'],
+  setInvoicePieceDone: ['owner', 'staff'],
+  setInvoicePieceGiven: ['owner', 'staff'],
   updateGivenItem: ['owner'],
   deleteGivenItem: ['owner'],
 };

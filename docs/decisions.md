@@ -1334,6 +1334,16 @@ not view any sort of numbers or amounts. She should have marketing access full, 
   the Studio's agent keys and Drive links (`configBlocked`), and the Settings pages, are not in her menu or palette and refused by
   the routes. Visitors for her shows the counters, never Shopify's sales analytics.
 
+
+**Staff write through the server, on the web too** (2026-12-08, the owner: "why is Iqra still getting errors on trying to update
+ERP Mina — is it a Firebase thing"). It was: staff have no direct Firestore access (the rules deny everyone but the owners), and the
+web wrote most things straight to Firestore, so for Iqra (i.jawedbega@gmail.com) every edit failed in the browser and never reached
+the server — editing an order, ticking a piece done, giving a piece to a karigar or marking it given, taking an advance, making a sale.
+Only four writes had a staff path (`/api/staff/write`: create order, order status, invoice payment, add customer). Now `store.ts`
+sends a staff member's write to `/api/app/write` (`appWriteJson`, the iPhone app's path: the same `lib/writes` function on the Admin
+SDK) and staff may run `createInvoice`, `updateOrder`, `recordOrderAdvance`, `setPieceDone/Karigar/Given` and
+`setInvoicePieceDone/Given/Karigar`. Still owners only: finalize & invoice, deletes, refunds, discounts, repairs, expenses, settings.
+
 ### Marketing role
 
 The owner, 2026-10-05: unknownuser80@gmail.com should have "access only to the marketing section" of House of Mina's ERP.

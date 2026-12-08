@@ -87,15 +87,17 @@ const OWN_OPS: Record<string, ('owner' | 'staff')[]> = {
   recordPayment: ['owner', 'staff'],
   setOrderStatus: ['owner', 'staff'],
   addCustomer: ['owner', 'staff'],
-  recordOrderAdvance: ['owner'],
-  setPieceDone: ['owner'],
-  setPieceKarigar: ['owner'],
-  setPieceGiven: ['owner'],
+  // The shop floor's own work (lib/roles.ts: staff sell, take orders and keep the bench moving; the owner, 2026-12-08:
+  // Iqra's every edit failed, the browser writing Firestore itself, which staff may not). The web sends staff here.
+  recordOrderAdvance: ['owner', 'staff'],
+  setPieceDone: ['owner', 'staff'],
+  setPieceKarigar: ['owner', 'staff'],
+  setPieceGiven: ['owner', 'staff'],
   setRates: ['owner'],
-  createInvoice: ['owner'],
+  createInvoice: ['owner', 'staff'],
   createOrder: ['owner', 'staff'],
-  // The browser's edit writes Firestore itself, which staff cannot: an owner's, as there.
-  updateOrder: ['owner'],
+  // Edit order: staff's goes through here from the web too (store.ts appWriteJson).
+  updateOrder: ['owner', 'staff'],
   // Finalize & invoice: the order page's dialog, a browser write staff cannot make either.
   finalizeOrder: ['owner'],
   addRepair: ['owner'],

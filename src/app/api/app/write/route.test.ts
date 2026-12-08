@@ -109,7 +109,10 @@ const OPS = ['recordPayment', 'recordOrderAdvance', 'setOrderStatus', 'setPieceD
   'setStockJobStatus', 'setStockJobGiven', 'updateStockJobDetails', 'deleteStockJob', 'setInvoicePieceKarigar', 'setInvoicePieceDone',
   'setInvoicePieceGiven', 'updateGivenItem', 'deleteGivenItem',
   'settleInvoicePayment', 'settleOrderAdvance', 'raiseOrderDiscount', 'forgetVoiceAlias', 'saveLabelLayout', 'reAddSoldProduct', 'deleteLatestProducts', 'importContacts', 'importHisaab'];
-const STAFF_MAY = ['recordPayment', 'setOrderStatus', 'addCustomer', 'createOrder'];
+const STAFF_MAY = ['recordPayment', 'setOrderStatus', 'addCustomer', 'createOrder',
+  // The shop floor's own work, sent here by the web too (2026-12-08).
+  'createInvoice', 'updateOrder', 'recordOrderAdvance', 'setPieceDone', 'setPieceKarigar', 'setPieceGiven',
+  'setInvoicePieceDone', 'setInvoicePieceGiven', 'setInvoicePieceKarigar', 'setCustomerSizes'];
 
 describe('who may write', () => {
   it('nobody signed in gets nothing', async () => {
@@ -262,8 +265,9 @@ describe('editing an order from the phone', () => {
     { editIndex: 1, description: 'B' },
   ];
 
-  it('owners only; needs pieces and an order that is there', async () => {
-    expect((await call(editOf({ items: pieces }), 'staff@example.com')).status).toBe(403);
+  it('owners and staff (the web sends staff here, 2026-12-08); needs pieces and an order that is there', async () => {
+    expect((await call(editOf({ items: pieces }), 'staff@example.com')).status).not.toBe(403);
+    expect((await call(editOf({ items: pieces }), 'nobody@example.com')).status).toBe(403);
     expect((await call(editOf({ items: [] }))).status).toBe(400);
     expect((await call({ op: 'updateOrder', orderId: 'ORD-404', order: { items: pieces } })).status).toBe(404);
     expect((await call(editOf({ items: pieces, grandTotal: -5 }))).status).toBe(400);

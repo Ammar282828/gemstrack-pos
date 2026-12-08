@@ -1775,6 +1775,29 @@ async function staffWrite(op: string, payload: Record<string, unknown>): Promise
 }
 
 /**
+ * A staff member's write through the server's write path (/api/app/write, the iPhone app's, the same lib/writes
+ * function on the Admin SDK). Staff have no direct Firestore access, so every web write that went straight to the
+ * database failed for them ("Missing or insufficient permissions"; the owner, 2026-12-08: Iqra, House of Mina,
+ * could not edit an order, tick a piece, give one to a karigar, take an advance or make a sale). Null when the
+ * caller is not staff, so a write function can branch on it and leave the owner's path as it was.
+ */
+async function appWriteJson(op: string, payload: Record<string, unknown>): Promise<Record<string, unknown> | null> {
+  if (effectiveRole() !== 'staff') return null;
+  const token = await auth?.currentUser?.getIdToken();
+  const res = await fetch('/api/app/write', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...(token && { Authorization: `Bearer ${token}` }) },
+    body: JSON.stringify({ op, ...payload }),
+  });
+  const body = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    if (res.status === 409 && body.machine) throw new MoveRefused(body.machine, body.from, body.to, body.allowed ?? [], body.error);
+    throw new Error(body.error || `Could not save (HTTP ${res.status})`);
+  }
+  return body as Record<string, unknown>;
+}
+
+/**
  * The staff read path: poll /api/staff/collections instead of listening.
  *
  * A collection staff are not allowed settles as an empty list rather than
@@ -2690,6 +2713,15 @@ export const useAppStore = create<AppState>()(
         if (cart.length === 0) return null;
         console.log("[GemsTrack Store generateInvoice] Starting invoice generation...");
         try {
+            const viaServer = await appWriteJson('createInvoice', {
+              cart, customer: customerInfo, rates: invoiceRates, discountAmount, exchanges, existingInvoiceId, delivery,
+              takenBy, hideRates, internalNote, payments, costRate24k, requestId,
+            });
+            if (viaServer) {
+              const made = viaServer.invoice as Invoice;
+              set(state => { state.cart = []; state.generatedInvoices = [made, ...state.generatedInvoices.filter(i => i.id !== made.id)]; });
+              return made;
+            }
             // The one copy (lib/writes/create-invoice.ts), which the iPhone app runs on the server too.
             const result = await createInvoiceWrite(clientPort, {
               cart, customer: customerInfo, rates: invoiceRates, discountAmount, exchanges, existingInvoiceId, delivery,
@@ -3107,6 +3139,12 @@ export const useAppStore = create<AppState>()(
       },
       updateOrder: async (orderId, updatedOrderData) => {
         if(get().settings.databaseLocked) return;
+        // Staff: the server's edit (lib/writes/update-order.ts, the same rule), which also recomputes the balance.
+        const staffSaved = await appWriteJson('updateOrder', { orderId, order: updatedOrderData as Record<string, unknown> });
+        if (staffSaved) {
+          set(state => ({ orders: state.orders.map(o => (o.id === orderId ? ({ ...o, ...updatedOrderData, ...((staffSaved.order as { status?: string })?.status && { status: (staffSaved.order as { status: string }).status }) } as Order) : o)) }) as Partial<AppState>);
+          return;
+        }
         const orderRef = doc(db, FIRESTORE_COLLECTIONS.ORDERS, orderId);
         const existing = get().orders.find(o => o.id === orderId);
         // The pieces move the order on, and more advance typed into the form is money taken today:
@@ -3224,6 +3262,11 @@ export const useAppStore = create<AppState>()(
         // The last piece finished finishes the order; a piece unticked on a finished one sends it back
         // (lib/writes/order-status.ts, the rule every path writes).
         const { patch, nextStatus } = pieceDonePatch(order, itemIndex, isCompleted);
+        if (effectiveRole() === 'staff') {
+          const restore = optimisticOrder(set, orderId, patch);
+          try { await appWriteJson('setPieceDone', { orderId, index: itemIndex, done: isCompleted }); } catch (e) { restore(); throw e; }
+          return;
+        }
 
         try {
           const orderDocRef = doc(db, FIRESTORE_COLLECTIONS.ORDERS, orderId);
@@ -3260,6 +3303,11 @@ export const useAppStore = create<AppState>()(
         const clearing = !karigarId || karigarId === 'none';
         // The rule every path writes (lib/writes/order-status.ts pieceKarigarPatch).
         const { patch, nextStatus } = pieceKarigarPatch(order, itemIndex, karigarId);
+        if (effectiveRole() === 'staff') {
+          const restore = optimisticOrder(set, orderId, patch);
+          try { await appWriteJson('setPieceKarigar', { orderId, index: itemIndex, karigarId: clearing ? null : karigarId }); } catch (e) { restore(); throw e; }
+          return;
+        }
 
         try {
           await setDoc(doc(db, FIRESTORE_COLLECTIONS.ORDERS, orderId), patch, { merge: true });
@@ -3368,6 +3416,10 @@ export const useAppStore = create<AppState>()(
         if (!inv) throw new Error('Invoice not found');
         const items = (Array.isArray(inv.items) ? inv.items : Object.values(inv.items || {})) as InvoiceItem[];
         const updated = items.map((item, i) => (i === itemIndex ? { ...item, isCompleted } : item));
+        if (await appWriteJson('setInvoicePieceDone', { invoiceId, index: itemIndex, done: isCompleted })) {
+          set(state => ({ generatedInvoices: state.generatedInvoices.map(i => (i.id === invoiceId ? ({ ...i, items: updated } as Invoice) : i)) }) as Partial<AppState>);
+          return;
+        }
         try {
           await setDoc(doc(db, FIRESTORE_COLLECTIONS.INVOICES, invoiceId), { items: updated }, { merge: true });
         } catch (error) {
@@ -3386,6 +3438,11 @@ export const useAppStore = create<AppState>()(
         if (get().settings.databaseLocked) return;
         const order = get().orders.find(o => o.id === orderId);
         if (!order) throw new Error('Order not found');
+        if (effectiveRole() === 'staff') {
+          const restore = optimisticOrder(set, orderId, pieceGivenPatch(order, itemIndex, givenAt).patch as Record<string, unknown>);
+          try { await appWriteJson('setPieceGiven', { orderId, index: itemIndex, given: !!givenAt, ...(givenAt && { givenAt }) }); } catch (e) { restore(); throw e; }
+          return;
+        }
         try {
           await setDoc(doc(db, FIRESTORE_COLLECTIONS.ORDERS, orderId), pieceGivenPatch(order, itemIndex, givenAt).patch, { merge: true });
         } catch (error) {
@@ -3404,6 +3461,10 @@ export const useAppStore = create<AppState>()(
           if (givenAt) next.givenAt = givenAt; else delete next.givenAt;
           return next;
         });
+        if (await appWriteJson('setInvoicePieceGiven', { invoiceId, index: itemIndex, given: !!givenAt, ...(givenAt && { givenAt }) })) {
+          set(state => ({ generatedInvoices: state.generatedInvoices.map(i => (i.id === invoiceId ? ({ ...i, items: updated } as Invoice) : i)) }) as Partial<AppState>);
+          return;
+        }
         try {
           await setDoc(doc(db, FIRESTORE_COLLECTIONS.INVOICES, invoiceId), { items: updated }, { merge: true });
         } catch (error) {
@@ -3621,6 +3682,12 @@ export const useAppStore = create<AppState>()(
       recordOrderAdvance: async (orderId, amount, notes, method, exchanges, requestId) => {
         if (get().settings.databaseLocked) return null;
         try {
+            const viaServer = await appWriteJson('recordOrderAdvance', { orderId, amount, notes, method, exchanges, requestId });
+            if (viaServer) {
+              const o = viaServer.order as Order;
+              if (o) set(state => ({ orders: state.orders.map(x => (x.id === orderId ? ({ ...x, ...o } as Order) : x)) }) as Partial<AppState>);
+              return o;
+            }
             // The one copy (lib/writes/order-advance.ts), which the iPhone app runs on the server too.
             const updatedOrder = await writeOrderAdvance(clientPort, { orderId, amount, notes, method, exchanges, requestId }, {
               log: (action, title, detail, ref) => addActivityLog(action as LogEventType, title, detail, ref ?? ''),

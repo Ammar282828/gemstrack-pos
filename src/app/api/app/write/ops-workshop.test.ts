@@ -80,13 +80,14 @@ beforeEach(() => {
 });
 
 describe('who may run the workshop operations', () => {
-  it('owners only, as the pages are', () => {
+  it('owners only, as the pages are; staff keep the bench moving on a sale\'s pieces (2026-12-08)', () => {
     expect(Object.keys(WORKSHOP_OPS).sort()).toEqual([
       'addSilverEntry', 'addStockJob', 'deleteGivenItem', 'deletePayBatch', 'deleteSilverEntry', 'deleteStockJob', 'removeKarigar',
       'setInvoicePieceDone', 'setInvoicePieceGiven', 'setInvoicePieceKarigar', 'setStockJobGiven', 'setStockJobStatus', 'settlePayBatch',
       'startPayBatch', 'updateGivenItem', 'updateStockJobDetails',
     ]);
-    expect(Object.values(WORKSHOP_OPS).every((r) => r.length === 1 && r[0] === 'owner')).toBe(true);
+    const shopFloor = ['setInvoicePieceDone', 'setInvoicePieceGiven', 'setInvoicePieceKarigar'];
+    for (const [op, r] of Object.entries(WORKSHOP_OPS)) expect(r, op).toEqual(shopFloor.includes(op) ? ['owner', 'staff'] : ['owner']);
   });
 
   it('leaves an operation that is not its own to the next group', async () => {
