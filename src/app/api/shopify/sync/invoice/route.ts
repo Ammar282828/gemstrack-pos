@@ -117,7 +117,8 @@ async function handleUpsert(invoiceId: string, shop: string, token: string) {
   }
 
   // Items + total match. Reconcile payment + light fields only.
-  await reconcilePayment(shop, token, existingOrder, inv);
+  // The payment never blocks the address and tags below (#1519 kept no address when it threw, 2026-12-12).
+  await reconcilePayment(shop, token, existingOrder, inv).catch((e) => console.error('[shopify/sync/invoice] payment', existingId, e?.message || e));
   await updateLightFields(shop, token, existingId!, invoiceId, inv);
 
   // Make sure invoice points to the right Shopify order
@@ -155,7 +156,7 @@ async function createNewOrder(
   const newNum = result.order.order_number;
 
   // If invoice was paid in POS, mark it paid in Shopify by adding sale transactions.
-  await reconcilePayment(shop, token, result.order, inv);
+  await reconcilePayment(shop, token, result.order, inv).catch((e) => console.error('[shopify/sync/invoice] payment', newId, e?.message || e));
 
   await invRef.update({ shopifyOrderId: newId, shopifyOrderNumber: newNum });
   return NextResponse.json({
@@ -190,13 +191,19 @@ async function reconcilePayment(shop: string, token: string, shopOrder: any, inv
   const delta = posPaid - sumSuccessful;
   if (Math.abs(delta) < 0.01) return;
   if (delta > 0) {
-    // Shopify refuses a sale transaction added to an existing order (409, #1519 on 2026-12-12): a payment taken
-    // outside Shopify is recorded with orderCreateManualPayment, which takes any amount up to what is outstanding.
-    const r = await shopifyGraphQL(shop, token, `mutation($id: ID!, $amount: MoneyInput) {
-      orderCreateManualPayment(id: $id, amount: $amount, paymentMethodName: "POS") { userErrors { field message } }
-    }`, { id: `gid://shopify/Order/${orderId}`, amount: { amount: delta.toFixed(2), currencyCode: shopOrder.currency || 'PKR' } });
-    const errs = r?.orderCreateManualPayment?.userErrors || [];
-    if (errs.length) console.error('[shopify/sync/invoice] manual payment', orderId, JSON.stringify(errs));
+    // Shopify refuses a sale transaction added to an existing order (409), and orderCreateManualPayment with an
+    // amount is Shopify Plus only (House of Mina is on Basic; #1519, 2026-12-12). An order the POS has fully paid is
+    // marked paid (orderMarkAsPaid, which settles what is outstanding); a part-payment is left as it is and said.
+    const outstanding = parseFloat(shopOrder.total_outstanding ?? shopOrder.total_price ?? '0');
+    if (posPaid + 0.01 >= parseFloat(shopOrder.total_price || '0') && outstanding > 0.01) {
+      const r = await shopifyGraphQL(shop, token, `mutation($input: OrderMarkAsPaidInput!) {
+        orderMarkAsPaid(input: $input) { userErrors { field message } }
+      }`, { input: { id: `gid://shopify/Order/${orderId}` } });
+      const errs = r?.orderMarkAsPaid?.userErrors || [];
+      if (errs.length) console.error('[shopify/sync/invoice] mark as paid', orderId, JSON.stringify(errs));
+    } else {
+      console.error('[shopify/sync/invoice] a part-payment cannot be added to an existing order on this plan', orderId, delta.toFixed(2));
+    }
   }
   // delta < 0 → POS paid less than Shopify recorded. Treated as a partial refund.
   if (delta < 0) {
