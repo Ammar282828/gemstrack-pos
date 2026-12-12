@@ -95,9 +95,9 @@ describe('settleRemainderOffer', () => {
     expect(settleRemainderOffer(4_999)).toBe(4_999);
     expect(settleRemainderOffer(2_340)).toBe(2_340);
   });
-  it('does not at 5,000 or more', () => {
-    expect(settleRemainderOffer(5_000)).toBeNull();
-    expect(settleRemainderOffer(120_000)).toBeNull();
+  it('gives away any remainder, however large (owner, 2026-12-12; it was under 5,000 only)', () => {
+    expect(settleRemainderOffer(5_000)).toBe(5_000);
+    expect(settleRemainderOffer(120_000)).toBe(120_000);
   });
   it('does not when nothing is left, or the customer overpaid', () => {
     expect(settleRemainderOffer(0)).toBeNull();

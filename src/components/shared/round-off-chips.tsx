@@ -17,6 +17,7 @@ import { cn } from '@/lib/utils';
 import { rupees } from '@/lib/money';
 import { useCanGiveDiscount } from '@/lib/use-can-discount';
 import { discountWithOffer, roundOffLabel, roundOffOffers, settleRemainderOffer } from '@/lib/money-round';
+import { payShares } from '@/lib/pay-shares';
 
 export function RoundOffChips({ payable, discount, onDiscountChange, className }: {
   payable: number;
@@ -54,7 +55,7 @@ export function RoundOffChips({ payable, discount, onDiscountChange, className }
   );
 }
 
-/** "Settle — give the remaining PKR 2,340 off": shown only when the remainder is under 5,000. */
+/** "Remainder as discount — PKR 2,340 off": any remainder, the owner's only. */
 export function SettleOffer({ remaining, onSettle, busy, className }: {
   remaining: number;
   /** Receives the amount to add to the bill's discount. */
@@ -68,7 +69,31 @@ export function SettleOffer({ remaining, onSettle, busy, className }: {
   if (x === null || !canDiscount) return null;
   return (
     <Button type="button" variant="secondary" size="sm" disabled={busy} className={className} onClick={() => onSettle(x)}>
-      Settle — give the remaining PKR {x.toLocaleString('en-US')} off
+      Remainder as discount — PKR {x.toLocaleString('en-US')} off
     </Button>
+  );
+}
+
+/**
+ * Paid in full · 70% · 50% (lib/pay-shares.ts): tap one and the amount box takes it. The chosen one stays lit while
+ * the box still holds its figure. `total` is the bill's full amount, `paid` what is in already, `balance` what is due.
+ */
+export function PayShareChips({ total, paid, balance, value, onPick, className }: {
+  total: number;
+  paid: number;
+  balance: number;
+  value: number | undefined;
+  onPick: (amount: number) => void;
+  className?: string;
+}) {
+  const shares = payShares(total, paid, balance);
+  if (!shares.length) return null;
+  return (
+    <div role="group" aria-label="Quick amounts" className={cn('flex flex-wrap gap-2', className)}>
+      {shares.map((s) => (
+        <FilterChip key={s.key} className="h-9" chosen={rupees(value ?? 0) === s.amount}
+          title={`${s.label} · ${s.amount.toLocaleString('en-US')}`} onClick={() => onPick(s.amount)} />
+      ))}
+    </div>
   );
 }

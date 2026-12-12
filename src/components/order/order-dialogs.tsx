@@ -29,11 +29,11 @@ import { finalizeRateRows, finalizeRates, finalizedItemCosts, orderInvoiceRates,
 import { exchangeTotal, orderExchanges } from '@/lib/exchange';
 import { ExchangeRows, type ExchangeRow, blankExchangeRow, exchangeRowsTotal, exchangesFromRows } from '@/components/shared/exchange-rows';
 import { Label } from '@/components/ui/label';
-import { orderAdvancePayments } from '@/lib/order-payment';
+import { orderAdvancePayments, orderFullTotal } from '@/lib/order-payment';
 import { CostRateField, MarginFigure, SHOP_MARGIN_ON } from '@/components/shared/shop-margin';
 import { marginOf } from '@/lib/margin';
 import { rupees } from '@/lib/money';
-import { RoundOffChips, SettleOffer } from '@/components/shared/round-off-chips';
+import { RoundOffChips, SettleOffer, PayShareChips } from '@/components/shared/round-off-chips';
 import { useShallow } from 'zustand/react/shallow';
 import { useIntentId } from '@/hooks/use-intent-id';
 
@@ -433,7 +433,10 @@ export const RecordAdvanceDialog: React.FC<{
                  <Form {...form}>
                     <form onSubmit={form.handleSubmit((d) => handleRecordAdvance(d))} className="space-y-4 pt-4">
                         <FormField control={form.control} name="amount" render={({ field }) => (
-                           <FormItem><FormLabel>Cash received (PKR)</FormLabel><FormControl><AmountInput maxDecimals={0} placeholder="Enter amount received" {...field} /></FormControl><FormMessage /></FormItem>
+                           <FormItem><FormLabel>Cash received (PKR)</FormLabel><FormControl><AmountInput maxDecimals={0} placeholder="Enter amount received" {...field} /></FormControl>
+                             <PayShareChips className="pt-1" value={Number(field.value) || undefined} onPick={(a) => form.setValue('amount', a, { shouldValidate: true })}
+                               balance={rupees(order.grandTotal) - exchangeValue} total={orderFullTotal(order)} paid={orderFullTotal(order) - rupees(order.grandTotal) + exchangeValue} />
+                           <FormMessage /></FormItem>
                         )}/>
                         <div className="space-y-2">
                             <Label>Exchanged gold</Label>

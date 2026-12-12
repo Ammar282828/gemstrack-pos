@@ -23,10 +23,10 @@ import { useIntentId } from '@/hooks/use-intent-id';
 import { useToast } from '@/hooks/use-toast';
 import { balanceLine, canHoldCredit } from '@/lib/invoice-credit';
 import { rupees } from '@/lib/money';
-import { SettleOffer } from '@/components/shared/round-off-chips';
+import { SettleOffer, PayShareChips } from '@/components/shared/round-off-chips';
 
 export function RecordPaymentDialog({ invoice: invoiceNow, open, onOpenChange }: {
-  invoice: Pick<Invoice, 'id' | 'balanceDue' | 'customerName' | 'customerId'> & Partial<Pick<Invoice, 'discountAmount'>> | null;
+  invoice: Pick<Invoice, 'id' | 'balanceDue' | 'customerName' | 'customerId'> & Partial<Pick<Invoice, 'discountAmount' | 'grandTotal' | 'amountPaid'>> | null;
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }) {
@@ -87,6 +87,8 @@ export function RecordPaymentDialog({ invoice: invoiceNow, open, onOpenChange }:
           <div className="space-y-1.5">
             <Label htmlFor="pay-amount">Amount received (PKR)</Label>
             <AmountInput maxDecimals={0} id="pay-amount" value={amount} emptyValue={undefined} onValueChange={setAmount} autoFocus />
+            <PayShareChips className="pt-1" value={amount} onPick={setAmount} balance={balance}
+              total={Number(invoice?.grandTotal ?? balance) || 0} paid={Number(invoice?.amountPaid ?? 0) || 0} />
           </div>
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-1.5">

@@ -62,7 +62,7 @@ import { PhoneField } from '@/components/ui/phone-field';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
 import 'react-phone-number-input/style.css';
 import { owesMoney, rupees } from '@/lib/money';
-import { RoundOffChips, SettleOffer } from '@/components/shared/round-off-chips';
+import { RoundOffChips, SettleOffer, PayShareChips } from '@/components/shared/round-off-chips';
 import { useShallow } from 'zustand/react/shallow';
 import { STORE_SHOPIFY_SECTION } from '@/lib/store-config';
 import { convertBlocker } from '@/lib/shopify-orders';
@@ -685,6 +685,9 @@ export function InvoiceViewer({ invoiceId }: { invoiceId: string }) {
                                 value={paymentAmount}
                                 onValueChange={v => setPaymentAmount(v === undefined ? '' : String(v))}
                             />
+                            <PayShareChips className="pt-1" value={paymentAmount === '' ? undefined : Number(paymentAmount)}
+                              onPick={(a) => setPaymentAmount(String(a))} balance={invoice.balanceDue}
+                              total={invoice.grandTotal} paid={invoice.amountPaid} />
                         </div>
                         {canHoldCredit(invoice.customerId) && Number(paymentAmount) > Math.max(0, invoice.balanceDue) + 0.5 && (
                           <p className="text-xs font-medium text-success">

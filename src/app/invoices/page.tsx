@@ -57,6 +57,8 @@ import { fitText } from '@/lib/pdf-text';
 import { label } from '@/lib/pdf-chrome';
 import { useMe, useMineFilter } from '@/hooks/use-me';
 import { RecordPaymentDialog } from '@/components/invoice/record-payment-dialog';
+import { GiveBackCredit, creditHeld } from '@/components/invoice/give-back-credit';
+import { useCanGiveDiscount } from '@/lib/use-can-discount';
 import { PageShell } from '@/components/shared/page-shell';
 import { Monogram, Pill, MineTag, ChipRow, FilterChip, Segmented, SearchField, EmptyState, LedgerSection, toneClasses, type Tone } from '@/components/ledger';
 import { owesMoney, isCredit } from '@/lib/money';
@@ -139,6 +141,20 @@ const BalancePill: React.FC<{ doc: DocumentType }> = ({ doc }) => {
 };
 
 /** One row of the phone list (the app's invoice row): who, what, the balance, the total; actions beneath. */
+/** "Give back" on a row holding a named customer's credit (owner, 2026-12-12): the owner's alone, as a discount is.
+ *  Its own click never opens the invoice under it (the dialog is a portal, so its clicks bubble through React). */
+function RowGiveBack({ doc }: { doc: DocumentType }) {
+  const canGive = useCanGiveDiscount();
+  if (!canGive || doc.docType !== 'invoice') return null;
+  const credit = creditHeld(doc as Invoice);
+  if (!(credit > 0)) return null;
+  return (
+    <span onClick={(e) => e.stopPropagation()} onKeyDown={(e) => e.stopPropagation()} className="inline-flex">
+      <GiveBackCredit invoiceId={doc.id} customerName={doc.customerName} credit={credit} variant="ghost" size="sm" />
+    </span>
+  );
+}
+
 const DocumentCard: React.FC<RowProps> = ({ doc, onPrint, onPrintPerPiece, onMarkPaid, onStatusChange, onSendPaymentLink, isSendingLink, mine }) => {
     const router = useRouter();
     const status = getDocStatus(doc);
@@ -189,6 +205,7 @@ const DocumentCard: React.FC<RowProps> = ({ doc, onPrint, onPrintPerPiece, onMar
                         <CheckCircle2 className="mr-1.5 h-4 w-4" /> Record payment
                     </Button>
                 )}
+                <RowGiveBack doc={doc} />
                 {doc.docType === 'invoice' && status === 'Unpaid' && onSendPaymentLink && (
                     <Button variant="ghost" size="sm" className="text-tone-working-ink hover:text-tone-working-ink" disabled={isSendingLink} onClick={(e) => { e.stopPropagation(); onSendPaymentLink(); }}>
                         {isSendingLink ? <Loader2 className="mr-1.5 h-4 w-4 animate-spin" /> : <Link2 className="mr-1.5 h-4 w-4" />}
@@ -254,6 +271,7 @@ const DocumentRow: React.FC<RowProps> = ({ doc, onQuickPrint, onPrint, onPrintPe
                             <CheckCircle2 className="w-4 h-4 mr-1" /> Paid
                         </Button>
                     )}
+                    <RowGiveBack doc={doc} />
                     {doc.docType === 'invoice' && status === 'Unpaid' && onSendPaymentLink && (
                         <Button variant="ghost" size="sm" className="text-tone-working-ink hover:text-tone-working-ink" disabled={isSendingLink} onClick={(e) => { e.stopPropagation(); onSendPaymentLink(); }}>
                             {isSendingLink ? <Loader2 className="w-4 h-4 mr-1 animate-spin" /> : <Link2 className="w-4 h-4 mr-1" />}

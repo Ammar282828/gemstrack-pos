@@ -167,9 +167,9 @@ One line each; the text is in `docs/decisions.md` and `docs/features/`. Add a ne
 
 **Money and analytics**
 - [Whole rupees](docs/decisions.md#whole-rupees) — no decimals; each line rounded, `lib/money-round.ts`; under 1 rupee is settled
-- [Round-off](docs/decisions.md#round-off) — up to 3 round-down chips by the discount; "Settle" a remainder under 5,000 as discount
+- [Round-off](docs/decisions.md#round-off) — up to 3 round-down chips by the discount; "Remainder as discount" for any leftover (owner only); Paid in full · 70% · 50% chips under every amount received (`lib/pay-shares.ts`, 2026-12-12)
 - [Lac and crore](docs/decisions.md#lac-and-crore) — `lib/money.ts`
-- [Invoice credit](docs/decisions.md#invoice-credit) — overpaid is a named customer's credit, on their hisaab; the owner gives it back with "Give back" (`payBackCredit`, not a refund)
+- [Invoice credit](docs/decisions.md#invoice-credit) — overpaid is a named customer's credit, on their hisaab; the owner gives it back with "Give back" (`payBackCredit`, not a refund; on the invoice, the customer and the Invoices row)
 - [Margin](docs/decisions.md#margin) — typed 24k less 6 ratti, else 10%; never the customer's
 - [Payment links](docs/decisions.md#payment-links) — Safepay link on invoices and orders (public key only, set in Settings → Integrations); paid ones recorded by the tick, once, by Card
 - [TCS account](docs/decisions.md#tcs-account) — TCS's own API (details in Settings → Integrations, sealed): monthly courier-charges expense, what TCS has paid out; booking from the order (CN, 4×6 slip, Shopify fulfilled with it), a Tracking card and houseofmina.store/pages/track (`/api/public/track`, last 4 of the phone); every parcel's cost and tax per order and in the monthly expense (`lib/shipment-costs.ts`)

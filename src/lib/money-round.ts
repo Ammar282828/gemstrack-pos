@@ -105,8 +105,10 @@ export const discountWithOffer = (discount: number, offer: RoundOffOffer): numbe
  * Null for a balance that is settled, overpaid (negative), or 5,000 and over.
  */
 export function settleRemainderOffer(remaining: number): number | null {
+  // Any remainder (owner, 2026-12-12: "customers pay late and don't pay the whole amount and insist on discount");
+  // it was under 5,000 only. Still the owner's alone (useCanGiveDiscount, and the server's Settle ops).
   const r = rupees(remaining);
-  return r > 0 && r < ROUND_OFF_LIMIT ? r : null;
+  return r > 0 ? r : null;
 }
 
 /** "Round to 270,000 · −2,340" */
