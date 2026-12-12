@@ -851,8 +851,9 @@ struct OrderScreen: View {
     private func advanceSheet(_ order: Order) -> some View {
         let balance = OrdersLogic.balance(order)
         // The note is the web's own default; it can be changed, and needs three characters (order-dialogs.tsx).
-        // Settle gives a remainder under 5,000 off the order's discount (OrderAdvance.settle).
-        return PaymentSheet(title: "Record an advance", owed: owesMoney(balance) ? balance : nil, note: "Advance payment received",
+        // Settle gives the remainder off the order's discount (OrderAdvance.settle); the chips' 70% and 50% are of the full amount.
+        return PaymentSheet(title: "Record an advance", owed: owesMoney(balance) ? balance : nil, total: orderFullTotal(order),
+                            note: "Advance payment received",
                             settle: { amount, method, _, note, remainder in
                                 try await OrderAdvance.settle(order, amount: amount, method: method, note: note, remainder: remainder)
                                 await MainActor.run { advanced(amount) }

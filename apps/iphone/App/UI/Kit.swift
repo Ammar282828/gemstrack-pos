@@ -665,13 +665,16 @@ typealias SettleAction = (_ amount: Double, _ method: String, _ reference: Strin
 
 /// Taking money: an invoice's payment or an order's advance. The amount is typed in whole rupees
 /// (no paise) and shown back in lac as it is typed; the write is the ERP's (`save`), and the sheet stays
-/// open with the ERP's own words if it refuses. With `settle`, a remainder under 5,000 (what is owed less the
-/// amount typed) can be given off (record-payment-dialog.tsx and RecordAdvanceDialog's SettleOffer, ERPCore
-/// `settleRemainderOffer`).
+/// open with the ERP's own words if it refuses. Under the amount, Paid in full · 70% · 50% fill it (ERPCore `payShares`,
+/// lib/pay-shares.ts; owner, 2026-12-12). With `settle`, the remainder (what is owed less the amount typed, of any size)
+/// can be given off (record-payment-dialog.tsx and RecordAdvanceDialog's SettleOffer, ERPCore `settleRemainderOffer`).
 struct PaymentSheet: View {
     let title: String
     /// What is still owed, offered as the amount with one tap.
     var owed: Double?
+    /// The bill's full amount (an invoice's total, an order's `orderFullTotal`), for the 70% and 50% chips: that share
+    /// of it, less what is in already. Nil (a repair) offers Paid in full alone.
+    var total: Double?
     var askReference = true
     /// Set for an invoice: money over the balance is a named customer's credit, and a walk-in's is refused.
     var customer: PaymentCustomer?
@@ -705,11 +708,12 @@ struct PaymentSheet: View {
     }
 
     /// An invoice's payment, a repair's, or anything else with a reference and no note.
-    init(title: String, owed: Double? = nil, askReference: Bool = true, customer: PaymentCustomer? = nil,
+    init(title: String, owed: Double? = nil, total: Double? = nil, askReference: Bool = true, customer: PaymentCustomer? = nil,
          settle: SettleAction? = nil,
          save: @escaping (_ amount: Double, _ method: String, _ reference: String) async throws -> Void) {
         self.title = title
         self.owed = owed
+        self.total = total
         self.askReference = askReference
         self.customer = customer
         self.noteDefault = nil
@@ -720,10 +724,11 @@ struct PaymentSheet: View {
 
     /// An advance on an order: no reference, a note instead, and gold exchanged beside the cash or alone
     /// (order-dialogs.tsx RecordAdvanceDialog). `exchanges` are the rows as `recordOrderAdvance` takes them.
-    init(title: String, owed: Double? = nil, note: String, settle: SettleAction? = nil,
+    init(title: String, owed: Double? = nil, total: Double? = nil, note: String, settle: SettleAction? = nil,
          save: @escaping (_ amount: Double, _ method: String, _ note: String, _ exchanges: [[String: Any]]) async throws -> Void) {
         self.title = title
         self.owed = owed
+        self.total = total
         self.askReference = false
         self.customer = nil
         self.noteDefault = note
@@ -764,8 +769,27 @@ struct PaymentSheet: View {
         return nil
     }
 
-    /// What would be left owing after this amount, when it is small enough to give off (0 < it < 5,000):
-    /// the web's `rupees(balance) - rupees(amount)`. Nil without a Settle, an amount, or a balance.
+    /// Paid in full · 70% · 50% (ERPCore `payShares`). Gold handed over counts as paid, as the web's advance dialog
+    /// counts it: the balance is what is owed less it.
+    private var shares: [PayShare] {
+        guard let owed, owed >= 1 else { return [] }
+        let due = rupees(owed) - exchangeValue
+        guard let total else { return payShares(total: due, paid: 0, balance: due).filter { $0.key == .full } }
+        return payShares(total: total, paid: rupees(total) - rupees(owed) + exchangeValue, balance: due)
+    }
+
+    /// A chip's figure in the box. Paid in full with no gold beside it keeps the balance exactly as the books hold it.
+    private func pick(_ s: PayShare) {
+        amountText = PaymentText.field(s.amount)
+        if s.key == .full, exchangeValue == 0, let owed {
+            pinned = Pinned(text: amountText, value: owed.rounded())
+        } else {
+            pinned = nil
+        }
+    }
+
+    /// What would be left owing after this amount, any size above nothing: the web's `rupees(balance) - rupees(amount)`.
+    /// Nil without a Settle, an amount, or a balance.
     private var settleOffer: Double? {
         // Gold taken beside it is not offered a Settle (the web's dialog hides it too).
         guard settle != nil, !taken, let owed, amount > 0, exchangeValue == 0, problem == nil else { return nil }
@@ -790,12 +814,7 @@ struct PaymentSheet: View {
                         .font(.house(.title2).weight(.semibold))
                         .monospacedDigit()
                     if amount > 0 { Text(Money.pkrLac(amount)).monospacedDigit().foregroundStyle(.secondary) }
-                    if let owed, owed >= 1 {
-                        Button("All that's owed: \(PaymentText.pkr(owed))") {
-                            amountText = PaymentText.field(owed)
-                            pinned = Pinned(text: amountText, value: owed.rounded())
-                        }
-                    }
+                    PayShareChips(shares: shares, value: amount) { pick($0) }
                 } footer: {
                     if let problem {
                         Text(problem).foregroundStyle(Tone.problem.ink)
@@ -918,14 +937,9 @@ extension PaymentSheet {
         LabeledContent("Amount") {
             HStack(spacing: 8) {
                 MacInvoiceNumberField(title: "Amount in rupees", text: $amountText.wholeRupees, prompt: "PKR")
-                if let owed, owed >= 1 {
-                    Button("All That's Owed") {
-                        amountText = PaymentText.field(owed)
-                        pinned = Pinned(text: amountText, value: owed.rounded())
-                    }
-                }
             }
         }
+        PayShareChips(shares: shares, value: amount) { pick($0) }
         if amount > 0 {
             Text(Money.pkrLac(amount)).font(.house(.callout)).monospacedDigit().foregroundStyle(.secondary)
         }
@@ -944,7 +958,7 @@ extension PaymentSheet {
         macNotes
     }
 
-    /// A remainder small enough to give off: a plain button, and what it does under it.
+    /// The remainder to give off: a plain button, and what it does under it.
     @ViewBuilder
     private var macSettle: some View {
         if let x = settleOffer {

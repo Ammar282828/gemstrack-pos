@@ -65,8 +65,48 @@ struct RoundOffChips: View {
     }
 }
 
-/// "Settle — give the remaining PKR 2,340 off" (round-off-chips.tsx SettleOffer): the words of the offer made at
-/// payment time when what would be left is under 5,000.
+/// "Remainder as discount — PKR 2,340 off" (round-off-chips.tsx SettleOffer): the words of the offer made at payment
+/// time for whatever would be left, of any size (owner, 2026-12-12; it was under 5,000 only), the owner's alone.
 enum SettleWords {
-    static func offer(_ x: Double) -> String { "Settle — give the remaining \(pkr(x)) off" }
+    static func offer(_ x: Double) -> String { "Remainder as discount — \(pkr(x)) off" }
+}
+
+/// Paid in full · 70% · 50% under an amount received (round-off-chips.tsx PayShareChips, ERPCore `payShares`): a tap
+/// puts its figure in the box, and the one the box still holds stays lit. Bordered capsules, as the round-off chips.
+struct PayShareChips: View {
+    let shares: [PayShare]
+    /// What the amount box holds now.
+    let value: Double
+    let onPick: (PayShare) -> Void
+    /// Counted, so a tap is felt and a key typed in the box is not.
+    @State private var taps = 0
+
+    var body: some View {
+        if !shares.isEmpty {
+            ArtworkFlow(spacing: pt(6)) {
+                ForEach(shares, id: \.key) { s in
+                    let chosen = rupees(value) == s.amount
+                    Button {
+                        taps += 1
+                        onPick(s)
+                    } label: {
+                        HStack(spacing: pt(4)) {
+                            if chosen { Image(systemName: "checkmark") }
+                            Text("\(s.label) · \(Money.grouped(s.amount))").monospacedDigit()
+                        }
+                        .font(.house(.caption).weight(chosen ? .semibold : .regular))
+                    }
+                    .buttonStyle(.bordered)
+                    .buttonBorderShape(.capsule)
+                    .moneyTapSize()
+                    .tint(Theme.accent)
+                    .accessibilityAddTraits(chosen ? .isSelected : [])
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .accessibilityElement(children: .contain)
+            .accessibilityLabel("Quick amounts")
+            .sensoryFeedback(.selection, trigger: taps)
+        }
+    }
 }

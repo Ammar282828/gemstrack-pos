@@ -935,7 +935,7 @@ struct OrdersHub: View {
     /// An advance from the card: owners only (the ERP refuses anyone else), and never once invoiced.
     /// It carries a note, the web's "Advance payment received" unless the person writes their own.
     private func advanceSheet(_ order: Order) -> some View {
-        PaymentSheet(title: "Advance on \(order.id)", owed: order.grandTotal, note: "Advance payment received",
+        PaymentSheet(title: "Advance on \(order.id)", owed: order.grandTotal, total: orderFullTotal(order), note: "Advance payment received",
                      settle: { amount, method, _, note, remainder in
                          do {
                              try await OrderAdvance.settle(order, amount: amount, method: method, note: note, remainder: remainder)

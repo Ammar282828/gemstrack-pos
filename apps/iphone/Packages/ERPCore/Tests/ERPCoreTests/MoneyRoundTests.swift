@@ -89,9 +89,10 @@ final class MoneyRoundTests: XCTestCase {
         XCTAssertEqual(settleRemainderOffer(2_340), 2_340)
     }
 
-    func testDoesNotAt5000OrMore() {
-        XCTAssertNil(settleRemainderOffer(5_000))
-        XCTAssertNil(settleRemainderOffer(120_000))
+    /// Any remainder, however large (owner, 2026-12-12; it was under 5,000 only).
+    func testGivesAwayAnyRemainder() {
+        XCTAssertEqual(settleRemainderOffer(5_000), 5_000)
+        XCTAssertEqual(settleRemainderOffer(120_000), 120_000)
     }
 
     func testDoesNotWhenNothingIsLeftOrTheCustomerOverpaid() {
