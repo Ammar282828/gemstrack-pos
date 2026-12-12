@@ -5,6 +5,8 @@ import {
   buildShopifyOrderPayload,
   findShopifyOrderIdByTag,
   getShopifyCredentials,
+  posShippingAddress,
+  shopifyGraphQL,
   shopifyRequest,
 } from '../../_lib';
 
@@ -188,16 +190,13 @@ async function reconcilePayment(shop: string, token: string, shopOrder: any, inv
   const delta = posPaid - sumSuccessful;
   if (Math.abs(delta) < 0.01) return;
   if (delta > 0) {
-    await shopifyRequest(shop, token, 'POST', `/orders/${orderId}/transactions.json`, {
-      transaction: {
-        kind: 'sale',
-        status: 'success',
-        amount: delta.toFixed(2),
-        currency: shopOrder.currency,
-        gateway: 'manual',
-        source: 'external',
-      },
-    });
+    // Shopify refuses a sale transaction added to an existing order (409, #1519 on 2026-12-12): a payment taken
+    // outside Shopify is recorded with orderCreateManualPayment, which takes any amount up to what is outstanding.
+    const r = await shopifyGraphQL(shop, token, `mutation($id: ID!, $amount: MoneyInput) {
+      orderCreateManualPayment(id: $id, amount: $amount, paymentMethodName: "POS") { userErrors { field message } }
+    }`, { id: `gid://shopify/Order/${orderId}`, amount: { amount: delta.toFixed(2), currencyCode: shopOrder.currency || 'PKR' } });
+    const errs = r?.orderCreateManualPayment?.userErrors || [];
+    if (errs.length) console.error('[shopify/sync/invoice] manual payment', orderId, JSON.stringify(errs));
   }
   // delta < 0 → POS paid less than Shopify recorded. Treated as a partial refund.
   if (delta < 0) {
@@ -213,6 +212,9 @@ async function updateLightFields(shop: string, token: string, orderId: string, i
       id: Number(orderId),
       tags: tags.join(','),
       note: `POS Invoice ${invoiceId}`,
+      // Where it goes and who to call, kept current with the invoice (an order sent before 2026-12-12 had none).
+      ...(posShippingAddress(inv) ? { shipping_address: posShippingAddress(inv) } : {}),
+      ...(String(inv.customerContact || '').trim() ? { phone: String(inv.customerContact).trim() } : {}),
     },
   });
 }

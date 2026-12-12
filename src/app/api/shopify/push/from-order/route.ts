@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { adminDb } from '@/lib/firebase-admin';
-import { shopifyRequest, getShopifyCredentials } from '../../_lib';
+import { shopifyRequest, getShopifyCredentials, posShippingAddress } from '../../_lib';
 import { verifyRequestEmail, isOwnerEmail } from '@/lib/karigar-auth';
 
 /**
@@ -22,23 +22,6 @@ async function requireOwner(req: NextRequest): Promise<boolean> {
 interface OrderItem {
   description?: string; totalEstimate?: number; manualPrice?: number;
   referenceSku?: string; size?: string;
-}
-
-/** Split a one-line address into the parts Shopify expects. */
-function shippingAddress(order: Record<string, any>) {
-  const d = order.delivery;
-  const address = (d?.address || '').trim();
-  if (!d?.required || !address) return undefined;
-  const [first, ...rest] = String(order.customerName || 'Customer').trim().split(/\s+/);
-  return {
-    first_name: first || 'Customer',
-    last_name: rest.join(' ') || '-',
-    name: d.contactName?.trim() || order.customerName || 'Customer',
-    address1: address,
-    city: (d.city || '').trim() || undefined,
-    country: 'Pakistan',
-    phone: (d.contactPhone || order.customerContact || '').trim() || undefined,
-  };
 }
 
 export async function POST(request: NextRequest) {
@@ -80,7 +63,7 @@ export async function POST(request: NextRequest) {
     const { shop, token } = await getShopifyCredentials(adminDb);
     const paid = Number(order.advancePayment || 0) + Number(order.advanceInExchangeValue || 0)
       >= Number(order.grandTotal || 0);
-    const ship = shippingAddress(order);
+    const ship = posShippingAddress(order);
 
     const created = await shopifyRequest(shop, token, 'POST', '/orders.json', {
       order: {

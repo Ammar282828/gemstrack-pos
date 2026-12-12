@@ -369,6 +369,27 @@ export function buildShopifyDraftOrderPayload(
  * Build a Shopify order create payload from a POS invoice. Tags include the
  * stable per-invoice handle so future searches can find this order.
  */
+/**
+ * A POS record's delivery as Shopify's shipping_address (an order's or an invoice's `delivery`, one-line address),
+ * or undefined when it has none. Shared by push/from-order and the invoice sync, so a sale sent to Shopify carries
+ * where it goes and who to call (owner, 2026-12-12: "why didnt you transfer the address").
+ */
+export function posShippingAddress(rec: { delivery?: any; customerName?: string; customerContact?: string }) {
+  const d = rec.delivery;
+  const address = String(d?.address || '').trim();
+  if (!d?.required || !address) return undefined;
+  const [first, ...rest] = String(rec.customerName || 'Customer').trim().split(/\s+/);
+  return {
+    first_name: first || 'Customer',
+    last_name: rest.join(' ') || '-',
+    name: String(d.contactName || '').trim() || rec.customerName || 'Customer',
+    address1: address,
+    city: String(d.city || '').trim() || undefined,
+    country: 'Pakistan',
+    phone: String(d.contactPhone || rec.customerContact || '').trim() || undefined,
+  };
+}
+
 export function buildShopifyOrderPayload(
   invoice: any,
   opts: { shopifyCustomerId?: string; tags?: string[] } = {}
@@ -387,6 +408,9 @@ export function buildShopifyOrderPayload(
   const isPaid = !owesMoney(invoice.balanceDue) && (invoice.amountPaid || 0) > 0;
   const isPartiallyPaid = !isPaid && (invoice.amountPaid || 0) > 0;
   const financialStatus = isPaid ? 'paid' : (isPartiallyPaid ? 'partially_paid' : 'pending');
+  const ship = posShippingAddress(invoice);
+  const phone = String(invoice.customerContact || '').trim();
+  const paidAmount = Number(invoice.amountPaid || 0);
   return {
     order: {
       line_items: lineItems,
@@ -404,6 +428,11 @@ export function buildShopifyOrderPayload(
       }),
       created_at: invoice.createdAt,
       tags: tags.join(','),
+      ...(phone ? { phone } : {}),
+      ...(ship ? { shipping_address: ship } : {}),
+      // The money taken, as the order's own payment: Shopify refuses a sale added to an order afterwards (409),
+      // so without this an order marked paid showed its whole total still to collect (#1519, 2026-12-12).
+      ...(paidAmount > 0 ? { transactions: [{ kind: 'sale', status: 'success', amount: paidAmount.toFixed(2), gateway: 'manual' }] } : {}),
       send_receipt: false,
       send_fulfillment_receipt: false,
     },
