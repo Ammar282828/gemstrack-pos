@@ -45,8 +45,9 @@ enum MacOrdersSheet: Identifiable {
     }
 }
 
-/// An advance on an order: the payment sheet with the order's own writes (`OrderAdvance.record`, and `settle` for a
-/// remainder under 5,000 given off), as the order page and the hub's card take it.
+/// An advance on an order: the payment sheet with the order's own writes (`OrderAdvance.record`, and `settle` for the
+/// remainder given off), as the order page and the hub's card take it. `total` is the order's full amount, so the
+/// sheet offers Paid in full · 70% · 50% as the iPhone's order page does (ERPCore `payShares`; owner, 2026-12-12).
 struct MacOrdersAdvanceSheet: View {
     let order: Order
     /// What was recorded (the amount and the gold rows), once it has gone through.
@@ -54,7 +55,8 @@ struct MacOrdersAdvanceSheet: View {
 
     var body: some View {
         let balance = OrdersLogic.balance(order)
-        PaymentSheet(title: "Advance on \(order.id)", owed: owesMoney(balance) ? balance : nil, note: "Advance payment received",
+        PaymentSheet(title: "Advance on \(order.id)", owed: owesMoney(balance) ? balance : nil, total: orderFullTotal(order),
+                     note: "Advance payment received",
                      settle: { amount, method, _, note, remainder in
                          try await OrderAdvance.settle(order, amount: amount, method: method, note: note, remainder: remainder)
                          await MainActor.run { done(amount, []) }
