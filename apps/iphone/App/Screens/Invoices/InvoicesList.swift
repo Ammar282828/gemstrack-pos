@@ -263,6 +263,8 @@ struct InvoicesList: View {
     @State private var rangeTo: String?
     @State private var pickingRange = false
     @State private var paying: Invoice?
+    /// An overpaid invoice whose credit the owner is handing back from its row (owner, 2026-12-12; InvoiceActionCreditSheet).
+    @State private var givingBack: Invoice?
     /// Send on WhatsApp from a swipe: the invoice page's own send (InvoiceWhatsAppSend).
     @State private var sending: Invoice?
     @State private var pdf: InvoicePDFTarget?
@@ -309,6 +311,14 @@ struct InvoicesList: View {
             ToolbarItem(placement: .trailingAction) { filterMenu(all) }
         }
         .invoicePaymentSheet(for: $paying) { paid, amount in recorded(paid, amount) }
+        .sheet(item: $givingBack) { (inv: Invoice) in
+            InvoiceActionCreditSheet(invoice: inv) { (o: InvoiceActionOutcome) in
+                Note.show(Note(title: o.note.title, detail: o.note.detail), in: $note, reduce: reduceMotion)
+            }
+            #if !os(macOS)
+            .presentationSizing(.form)
+            #endif
+        }
         .invoiceWhatsAppSend($sending) { sent in
             Note.show(Note(title: sent.title, detail: sent.detail), in: $note, reduce: reduceMotion)
         }
@@ -497,6 +507,12 @@ struct InvoicesList: View {
                                 action: .link("New sale", SaleLinks.newSale))
     }
 
+    /// "Give back" on an overpaid invoice's own row (owner, 2026-12-12, as the web's Invoices row): a named customer's
+    /// credit, the owner's alone, as a discount is (decision "Invoice credit").
+    private func canGiveBack(_ inv: Invoice) -> Bool {
+        session.isOwner && InvoiceCredit.held(inv) >= 1
+    }
+
     private func row(_ inv: Invoice) -> some View {
         HStack(spacing: pt(8)) {
             InvoiceListRow(invoice: inv, mine: isMine(inv), dated: grouping != .day)
@@ -516,6 +532,10 @@ struct InvoicesList: View {
                 if canPay && isOwing(inv) {
                     Button { paying = inv } label: { Label("Take payment", systemImage: "banknote") }
                         .tint(Theme.accent)
+                }
+                if canGiveBack(inv) {
+                    Button { givingBack = inv } label: { Label("Give back", systemImage: "banknote") }
+                        .tint(Tone.credit.color)
                 }
             }
             .contextMenu {
@@ -541,6 +561,11 @@ struct InvoicesList: View {
                         .buttonStyle(.borderless).font(.house(.subheadline).weight(.medium))
                         .frame(minHeight: Metrics.tap)
                 }
+                if canGiveBack(inv) {
+                    Button("Give back \(Money.pkr(InvoiceCredit.held(inv)))", systemImage: "banknote") { givingBack = inv }
+                        .buttonStyle(.borderless).font(.house(.subheadline).weight(.medium))
+                        .frame(minHeight: Metrics.tap)
+                }
             } actions: {
                 invoiceActions(inv)
             }
@@ -552,6 +577,9 @@ struct InvoicesList: View {
     private func invoiceActions(_ inv: Invoice) -> some View {
                 if canPay && isOwing(inv) {
                     Button { paying = inv } label: { Label("Take payment", systemImage: "banknote") }
+                }
+                if canGiveBack(inv) {
+                    Button { givingBack = inv } label: { Label("Give back \(Money.pkr(InvoiceCredit.held(inv)))", systemImage: "banknote") }
                 }
                 Button { sending = inv } label: {
                     Label(inv.sentOnWhatsApp == nil ? "Send on WhatsApp" : "Send again on WhatsApp", systemImage: "message")

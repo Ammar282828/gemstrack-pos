@@ -326,7 +326,7 @@ private struct InvoiceTakePayment: View {
 
     var body: some View {
         // Money over the balance is a named customer's credit; a walk-in's is refused (invoice-credit.ts).
-        PaymentSheet(title: "Take payment · \(inv.id)", owed: owesMoney(inv.balanceDue) ? inv.balanceDue : nil,
+        PaymentSheet(title: "Take payment · \(inv.id)", owed: owesMoney(inv.balanceDue) ? inv.balanceDue : nil, total: inv.grandTotal,
                      customer: PaymentCustomer(name: inv.customerName, canHoldCredit: canHoldCredit(inv.customerId)),
                      settle: session.isOwner ? settleAction : nil) { amount, method, reference in
             try await InvoiceFacts.record(inv, amount: amount, method: method, reference: reference)

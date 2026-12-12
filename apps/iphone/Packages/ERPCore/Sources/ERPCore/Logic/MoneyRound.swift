@@ -133,12 +133,13 @@ public func roundOffOffers(_ total: Double?, _ existingDiscount: Double? = 0) ->
 /// The discount once an offer is taken: whatever was already typed, plus the extra.
 public func discountWithOffer(_ discount: Double?, _ offer: RoundOffOffer) -> Double { rupees(discount) + offer.extra }
 
-/// What is left to pay after a payment, when it is small enough to give away: the leftover (> 0, under
-/// 5,000) as an extra discount, so the balance becomes 0 without a payment that was never made.
-/// Nil for a balance that is settled, overpaid (negative), or 5,000 and over.
+/// What is left to pay after a payment, given away: the leftover (> 0) as an extra discount, so the balance becomes 0
+/// without a payment that was never made. Any remainder (owner, 2026-12-12: "customers pay late and don't pay the whole
+/// amount and insist on discount"; it was under 5,000 only); still the owner's alone (the server's Settle ops).
+/// Nil for a balance that is settled or overpaid (negative).
 public func settleRemainderOffer(_ remaining: Double?) -> Double? {
     let r = rupees(remaining)
-    return r > 0 && r < ROUND_OFF_LIMIT ? r : nil
+    return r > 0 ? r : nil
 }
 
 /// "Round to 270,000 · −2,340"
