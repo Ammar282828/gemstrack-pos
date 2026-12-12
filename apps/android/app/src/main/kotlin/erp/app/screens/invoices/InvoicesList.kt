@@ -94,6 +94,7 @@ import erp.app.ui.Note
 import erp.app.ui.NotAvailableState
 import erp.app.ui.NumericText
 import erp.app.ui.Pill
+import erp.core.logic.Money
 import erp.core.logic.WhatsAppOrderChip
 import erp.app.ui.Radius
 import erp.app.ui.RowAmount
@@ -154,6 +155,8 @@ fun InvoicesList() {
     var filtering by remember { mutableStateOf(false) }
     var pickingRange by remember { mutableStateOf(false) }
     var paying by remember { mutableStateOf<Invoice?>(null) }
+    // An overpaid invoice's credit handed back from its row (the web's RowGiveBack): owners only.
+    var givingBack by remember { mutableStateOf<Invoice?>(null) }
     var sending by remember { mutableStateOf<Invoice?>(null) }
     var pdf by remember { mutableStateOf<InvoicePdfTarget?>(null) }
     val quick = erp.app.ui.rememberQuickPdf()
@@ -201,6 +204,9 @@ fun InvoicesList() {
 
     fun actions(inv: Invoice): List<RowAction> = buildList {
         if (canPay && isOwing(inv)) add(RowAction("Take payment", Symbols.Payments, Tone.settled) { paying = inv })
+        if (session.isOwner && InvoiceCredit.canGiveBack(inv)) {
+            add(RowAction("Give back ${Money.pkr(InvoiceCredit.held(inv))}", Symbols.Payments, Tone.credit) { givingBack = inv })
+        }
         add(RowAction(if (inv.sentOnWhatsApp == null) "Send on WhatsApp" else "Send again on WhatsApp", Symbols.Message, Tone.credit) { sending = inv })
         // Straight to the share sheet (Print, WhatsApp, Files); View PDF opens it for looking.
         add(RowAction("Print or share PDF", Symbols.Print, Tone.quiet) { print(inv) })
@@ -267,7 +273,12 @@ fun InvoicesList() {
                                     SwipeActions(
                                         // The bill to the customer: the commonest thing after a sale, the same send as the invoice page's.
                                         start = RowAction("Send on WhatsApp", Symbols.Message, Tone.credit) { sending = inv },
-                                        end = if (canPay && isOwing(inv)) RowAction("Take payment", Symbols.Payments, Tone.settled) { paying = inv } else null,
+                                        end = when {
+                                            canPay && isOwing(inv) -> RowAction("Take payment", Symbols.Payments, Tone.settled) { paying = inv }
+                                            session.isOwner && InvoiceCredit.canGiveBack(inv) ->
+                                                RowAction("Give back ${Money.pkr(InvoiceCredit.held(inv))}", Symbols.Payments, Tone.credit) { givingBack = inv }
+                                            else -> null
+                                        },
                                         menu = { actions(inv) },
                                         onClick = { navigator.open(InvoiceFacts.path(inv.id)) },
                                     ) {
@@ -291,6 +302,12 @@ fun InvoicesList() {
     paying?.let { inv ->
         InvoicePaymentSheet(inv, onDismiss = { paying = null }, recorded = { paid, amount ->
             note.show(Note("Payment recorded", InvoiceFacts.recordedDetail(paid, amount), peak = true))
+        })
+    }
+    givingBack?.let { inv ->
+        InvoiceCreditSheet(inv, onDismiss = { givingBack = null }, onDone = { o ->
+            givingBack = null
+            note.show(Note(o.note.title, o.note.detail))
         })
     }
     pdf?.let { InvoicePdfDialog(it, onDismiss = { pdf = null }) }

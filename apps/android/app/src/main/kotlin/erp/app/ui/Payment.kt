@@ -29,6 +29,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -44,6 +45,7 @@ import erp.core.logic.blankExchangeRow
 import erp.core.logic.exchangesFromRows
 import erp.core.logic.rupees
 import erp.core.logic.settleRemainderOffer
+import erp.core.logic.payShares
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 import kotlin.math.floor
@@ -150,8 +152,10 @@ object PaymentText {
  * - [owed]: what is still owed, offered as the amount with one tap.
  * - [customer]: set for an invoice, since money over the balance is a named customer's credit and a walk-in's is refused.
  * - [noteDefault]: set for an advance (no reference, a note which can be changed but not left bare).
+ * - [shareTotal] / [sharePaid]: the bill's full amount and what is in already, for the quick amounts under the box
+ *   (Paid in full · 70% · 50%, core `payShares`); without them the box offers "All that's owed".
  * - [settle]: set where the remainder may be given off (an invoice, for owners: the discount is theirs to change;
- *   an advance): a remainder under 5,000 (what is owed less the amount typed) is offered as "Settle" (record-payment-dialog.tsx
+ *   an advance): any remainder (what is owed less the amount typed) is offered as "Remainder as discount" (record-payment-dialog.tsx
  *   and RecordAdvanceDialog's SettleOffer, core `settleRemainderOffer`). It takes the payment as Save would, then
  *   raises the bill's discount by the remainder, and throws [SettleNotGiven] if the payment went through but the
  *   discount did not.
@@ -167,6 +171,8 @@ fun PaymentSheet(
     customer: PaymentCustomer? = null,
     noteDefault: String? = null,
     settle: (suspend (entry: PaymentEntry, remainder: Double) -> Unit)? = null,
+    shareTotal: Double? = null,
+    sharePaid: Double? = null,
 ) {
     val asksReference = askReference && noteDefault == null
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
@@ -207,7 +213,7 @@ fun PaymentSheet(
         null
     }
 
-    // What would be left owing after this amount, when it is small enough to give off (0 < it < 5,000): the web's
+    // What would be left owing after this amount, any remainder (no cap since 2026-12-12): the web's
     // `rupees(balance) - rupees(amount)`. Null without a Settle, an amount, or a balance.
     val settleOffer: Double? =
         // Gold taken beside it is not offered a Settle (the web's dialog hides it too).
@@ -289,7 +295,20 @@ fun PaymentSheet(
             if (amount > 0) {
                 Text(Money.pkrLac(amount), style = MaterialTheme.typography.bodyMedium.tabular(), color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
-            if (owed != null && owed >= 1) {
+            if (shareTotal != null && owed != null) {
+                // Paid in full · 70% · 50% (PayShareChips): gold handed over counts as paid, and comes off what is due.
+                val shares = payShares(shareTotal, (sharePaid ?: 0.0) + exchangeValue, rupees(owed) - exchangeValue)
+                if (shares.isNotEmpty()) {
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.semantics { contentDescription = "Quick amounts" }) {
+                        shares.forEach { s ->
+                            FilterChip("${s.label} · ${Money.grouped(s.amount)}", chosen = amount > 0 && rupees(amount) == s.amount, onClick = {
+                                amountText = PaymentText.field(s.amount)
+                                pinned = amountText to s.amount
+                            })
+                        }
+                    }
+                }
+            } else if (owed != null && owed >= 1) {
                 TextButton(onClick = {
                     amountText = PaymentText.field(owed)
                     pinned = amountText to PaymentText.rounded(owed)

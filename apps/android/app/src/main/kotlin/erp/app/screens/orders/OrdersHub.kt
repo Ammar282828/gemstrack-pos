@@ -441,6 +441,8 @@ fun OrdersHub(shopify: Boolean = false) {
             },
             owed = order.grandTotal,
             noteDefault = "Advance payment received",
+            shareTotal = erp.core.logic.Collect.orderFullTotal(order),
+            sharePaid = erp.core.logic.Collect.orderFullTotal(order) - order.grandTotal,
             settle = if (isOwner) { entry, remainder ->
                 OrderAdvance.settle(order, entry.amount, entry.method, entry.note, remainder)
                 note.show(Note("Advance recorded", PaymentText.advanceSaid(entry.amount, emptyList()), peak = true))

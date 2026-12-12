@@ -354,6 +354,9 @@ internal fun InvoicePaymentSheet(inv: Invoice, onDismiss: () -> Unit, recorded: 
             recorded?.invoke(inv, entry.amount + remainder)
         } else null,
         owed = if (owesMoney(inv.balanceDue)) inv.balanceDue else null,
+        // Paid in full · 70% · 50% of the bill (pay-shares.ts): its full amount and what is in already.
+        shareTotal = inv.grandTotal,
+        sharePaid = inv.amountPaid,
         customer = PaymentCustomer(name = inv.customerName, canHoldCredit = canHoldCredit(inv.customerId)),
     )
 }

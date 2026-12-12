@@ -65,9 +65,9 @@ fun RoundOffChips(
     }
 }
 
-/** "Settle — give the remaining PKR 2,340 off" (round-off-chips.tsx SettleOffer): the words of the offer made at payment time when what would be left is under 5,000. */
+/** "Remainder as discount — PKR 2,340 off" (round-off-chips.tsx SettleOffer): the words of the offer made at payment time for any remainder. */
 object SettleWords {
-    fun offer(x: Double): String = "Settle — give the remaining ${pkr(x)} off"
+    fun offer(x: Double): String = "Remainder as discount — ${pkr(x)} off"
 }
 
 /**

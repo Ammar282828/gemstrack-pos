@@ -132,13 +132,37 @@ fun roundOffOffers(total: Double?, existingDiscount: Double? = 0.0): List<RoundO
 fun discountWithOffer(discount: Double?, offer: RoundOffOffer): Double = rupees(discount) + offer.extra
 
 /**
- * What is left to pay after a payment, when it is small enough to give away: the leftover (> 0, under
- * 5,000) as an extra discount, so the balance becomes 0 without a payment that was never made.
- * Null for a balance that is settled, overpaid (negative), or 5,000 and over.
+ * What is left to pay after a payment, offered as an extra discount so the balance becomes 0 without a payment that
+ * was never made. Any remainder (owner, 2026-12-12: "customers pay late and don't pay the whole amount and insist on
+ * discount"; it was under 5,000 only), still the owner's alone. Null for a balance that is settled or overpaid.
  */
 fun settleRemainderOffer(remaining: Double?): Double? {
     val r = rupees(remaining)
-    return if (r > 0 && r < ROUND_OFF_LIMIT) r else null
+    return if (r > 0) r else null
+}
+
+/** One quick amount beside "Amount received": its key ("full", "70", "50"), its words and the rupees it fills in. */
+data class PayShare(val key: String, val label: String, val amount: Double)
+
+/** The shares offered beside Paid in full (pay-shares.ts PAY_SHARES). */
+val PAY_SHARES: List<Double> = listOf(0.7, 0.5)
+
+/**
+ * The quick amounts beside "Amount received" (pay-shares.ts `payShares`; owner, 2026-12-12: "keep a paid in full
+ * option. Also have a paid 70% and 50% button"): Paid in full is the balance; 70% and 50% are that share of the
+ * bill's full amount less what is paid already, offered only when more than 0 and less than the balance. Whole rupees.
+ */
+fun payShares(total: Double?, paid: Double?, balance: Double?): List<PayShare> {
+    val due = rupees(balance)
+    if (!(due > 0)) return emptyList()
+    val out = mutableListOf(PayShare("full", "Paid in full", due))
+    val whole = rupees(total)
+    val already = maxOf(0.0, rupees(paid))
+    for (p in PAY_SHARES) {
+        val amount = rupees(whole * p) - already
+        if (amount > 0 && amount < due) out.add(PayShare(if (p == 0.7) "70" else "50", "${Math.round(p * 100)}%", amount))
+    }
+    return out
 }
 
 /** "Round to 270,000 · −2,340" */

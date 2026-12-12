@@ -70,6 +70,17 @@ class SheetControlTests(config: ShotConfig) : ShotBase(config) {
         assertEquals("", sent!!.reference)
     }
 
+    @Test fun quickAmountsFillTheBox() {
+        var sent: PaymentEntry? = null
+        // A 100,000 bill with 40,000 in: Paid in full is 60,000, 70% is 30,000 more, 50% 10,000 more (pay-shares.ts).
+        show { PaymentSheet("Take payment", onDismiss = {}, onSave = { sent = it }, owed = 60_000.0, shareTotal = 100_000.0, sharePaid = 40_000.0) }
+        compose.onNodeWithText("Paid in full · 60,000").assertExists()
+        compose.onNodeWithText("50% · 10,000").assertExists()
+        tap("70% · 30,000")
+        tap("Save")
+        assertEquals(30_000.0, sent!!.amount)
+    }
+
     @Test fun expensePaidByIsOneOfTheSegmentsAndFollowsTheTap() {
         show { ExpenseFormSheet(null, listOf("Rent"), partnership = true, onDismiss = {}, onSaved = {}) }
         compose.onNodeWithText("Business cash").assertIsOn()
