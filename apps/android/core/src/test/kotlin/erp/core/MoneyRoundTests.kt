@@ -136,9 +136,29 @@ class MoneyRoundTests {
     }
 
     @Test
-    fun testDoesNotAt5000OrMore() {
-        assertNull(settleRemainderOffer(5_000.0))
-        assertNull(settleRemainderOffer(120_000.0))
+    fun testAnyRemainderSince20261212() {
+        assertEquals(5_000.0, settleRemainderOffer(5_000.0))
+        assertEquals(120_000.0, settleRemainderOffer(120_000.0))
+    }
+
+    // payShares (pay-shares.test.ts)
+
+    @Test
+    fun testPaidInFullAndTheSharesOfTheFullAmountLessWhatIsPaid() {
+        val s = erp.core.logic.payShares(100_000.0, 0.0, 100_000.0)
+        assertEquals(listOf("full" to 100_000.0, "70" to 70_000.0, "50" to 50_000.0), s.map { it.key to it.amount })
+        assertEquals(listOf("Paid in full", "70%", "50%"), s.map { it.label })
+        // 40,000 in already: 70% is 30,000 more; 50% is 10,000 more.
+        val part = erp.core.logic.payShares(100_000.0, 40_000.0, 60_000.0)
+        assertEquals(listOf(60_000.0, 30_000.0, 10_000.0), part.map { it.amount })
+        // Half paid: 50% offers nothing.
+        assertEquals(listOf("full", "70"), erp.core.logic.payShares(100_000.0, 50_000.0, 50_000.0).map { it.key })
+        // 70% paid: only Paid in full.
+        assertEquals(listOf("full"), erp.core.logic.payShares(100_000.0, 70_000.0, 30_000.0).map { it.key })
+        // Nothing owed: nothing.
+        assertEquals(emptyList(), erp.core.logic.payShares(100_000.0, 100_000.0, 0.0))
+        // Whole rupees.
+        assertEquals(70_001.0, erp.core.logic.payShares(100_001.0, 0.0, 100_001.0)[1].amount)
     }
 
     @Test

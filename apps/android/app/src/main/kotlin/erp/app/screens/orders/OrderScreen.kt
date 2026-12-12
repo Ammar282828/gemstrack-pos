@@ -344,7 +344,10 @@ private fun Detail(shelfOrder: Order) {
             },
             owed = if (owesMoney(balance)) balance else null,
             noteDefault = "Advance payment received",
-            // Settle gives a remainder under 5,000 off the order's discount (OrderAdvance.settle).
+            // Paid in full · 70% · 50% of the order's full amount, less what is in already (order-dialogs.tsx).
+            shareTotal = erp.core.logic.Collect.orderFullTotal(order),
+            sharePaid = erp.core.logic.Collect.orderFullTotal(order) - order.grandTotal,
+            // Settle gives any remainder off the order's discount (OrderAdvance.settle).
             settle = if (erp.app.auth.LocalSession.current.isOwner) { entry, remainder ->
                 OrderAdvance.settle(order, entry.amount, entry.method, entry.note, remainder)
                 note.show(Note("Advance recorded", PaymentText.advanceSaid(entry.amount, emptyList()), peak = true))
