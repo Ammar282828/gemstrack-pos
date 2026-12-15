@@ -20,6 +20,7 @@
  * coin in the jewellery figures, which is not an approximation, it is just wrong.
  */
 
+import { isSale } from '@/lib/analytics/sale-value';
 import type { Invoice, InvoiceItem, Payment } from '@/lib/store';
 import { invoiceSaleValue } from './sale-value';
 
@@ -109,7 +110,7 @@ export interface CoinSummary {
 export function summariseCoins(coinInvoices: Invoice[]): CoinSummary {
   let coins = 0, grams = 0, revenue = 0, outstanding = 0;
   for (const inv of coinInvoices) {
-    if (!inv || inv.status === 'Refunded') continue;
+    if (!isSale(inv)) continue;
     revenue += invoiceSaleValue(inv);
     outstanding += Math.max(0, Number(inv.balanceDue) || 0);
     for (const it of itemsOf(inv)) {
@@ -119,7 +120,7 @@ export function summariseCoins(coinInvoices: Invoice[]): CoinSummary {
     }
   }
   return {
-    invoices: coinInvoices.filter(i => i && i.status !== 'Refunded').length,
+    invoices: coinInvoices.filter(i => isSale(i)).length,
     coins, grams, revenue, outstanding,
     ratePerGram: grams > 0 ? revenue / grams : 0,
   };

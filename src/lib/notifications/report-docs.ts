@@ -9,6 +9,7 @@
  * took the server's (UTC) midnight, so a sale between midnight and 5 am went to the day before.
  */
 
+import { isSale } from '@/lib/analytics/sale-value';
 import { todaysCash, METHODS, karachiDayPeriod } from '@/lib/analytics/todays-cash';
 import { invoiceSaleValue } from '@/lib/analytics/sale-value';
 import { GOLD_APART, GOLD_MARGIN_PERCENT, invoiceGoldPart } from '@/lib/analytics/gold-apart';
@@ -46,7 +47,7 @@ const late = (orders: Row[], now: Date) => lateOrders(orders as Array<Row & Para
 
 /** Invoices made in [from, to), refunds left out. */
 function salesBetween(invoices: Row[], from: number, to = Infinity) {
-  const list = invoices.filter(i => i.status !== 'Refunded' && at(i.createdAt) >= from && at(i.createdAt) < to)
+  const list = invoices.filter(i => isSale(i) && at(i.createdAt) >= from && at(i.createdAt) < to)
     .sort((a, b) => at(a.createdAt) - at(b.createdAt));
   return { list, count: list.length, value: list.reduce((s, i) => s + saleValue(i), 0), gold: list.reduce((s, i) => s + invoiceGoldPart(i, saleValue(i)), 0) };
 }

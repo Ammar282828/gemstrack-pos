@@ -557,6 +557,8 @@ export interface DeliveryInfo {
 }
 
 export interface Invoice {
+  /** Handed back for store credit (lib/store-credit.ts): the credit's id. Not a sale while it is (analytics `isSale`); its payments still came in. */
+  returnedToCredit?: string;
   id: string; // Firestore document ID
   delivery?: DeliveryInfo;
   customerId?: string;

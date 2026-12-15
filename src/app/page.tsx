@@ -13,6 +13,7 @@
  * sidebar. It fits one desktop screen; each list scrolls inside its own frame.
  */
 
+import { isSale } from '@/lib/analytics/sale-value';
 import { useCreditStates } from '@/components/customer/store-credit-notice';
 import { heldRatesLine } from '@/lib/store-credit';
 import { newestFirst } from '@/lib/sort-by-time';
@@ -227,7 +228,7 @@ export default function HomePage() {
     const rev = (from: Date, to?: Date) => revenueForPeriod({ invoices: generatedInvoices, orders, extraRevenues: additionalRevenues }, from, to);
 
     const todayInvoices = generatedInvoices.filter(i =>
-      i.status !== 'Refunded' && parseISO(getInvoiceRevenueDate(i, ordersById)) >= todayStart);
+      isSale(i) && parseISO(getInvoiceRevenueDate(i, ordersById)) >= todayStart);
 
     // What customers owe: the one selector the customer list, Invoices and Hisaab read too (lib/owed.ts),
     // with what the hisaab holds by hand (the old khata) added.

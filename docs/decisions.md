@@ -985,9 +985,11 @@ not want to forget it."
   stays out of Cash In. A bill smaller than the credit leaves the rest as the invoice's credit (Invoice credit).
 - **Used is read off the bills,** not written: the lines naming the credit on invoices not refunded and orders not cancelled
   (an invoiced order counted once). Any surface that writes the line spends it; deleting the bill gives it back.
-- **Open: the returned invoice's revenue.** The returned sale still counts in December's revenue (an invoice is either a sale or
-  Refunded, and Refunded would also take the cash paid out of that day's Cash In, which was really received). When the credit is
-  spent the new sale counts too, so the two months together overstate revenue by the returned pieces' value until the owner decides.
+- **The returned invoice is no sale** (same day, the owner: "right now they have technically not bought anything … when
+  they buy the new thing, the credit will be used and that can be added to revenue"). It carries `returnedToCredit` (the
+  credit's id), and `isSale` (`lib/analytics/sale-value.ts`) leaves it out of every revenue figure: Analytics, Home, the
+  per-day chart, coins, customer spend, the reports. Its cash and exchanged gold stay in Cash In and Today's cash on the day
+  they came; the new sale that spends the credit counts whole (its exchange line is exchange as cash).
 
 ### Invoice credit
 

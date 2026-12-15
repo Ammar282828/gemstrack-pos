@@ -72,6 +72,11 @@ describe('cashInForPeriod', () => {
     expect(run(september, [invoice], [cancelled, refunded]).total).toBe(0);
   });
 
+  it('a sale handed back for store credit keeps the cash and gold it took', () => {
+    const invoice = { createdAt: '2026-09-12T09:00:00.000Z', returnedToCredit: 'SC-1', exchangeDescription: 'Old bangle', exchangeAmount1: 40000, paymentHistory: [{ amount: 60000, date: '2026-09-12T09:00:00.000Z' }] };
+    expect(run(september, [invoice], [])).toMatchObject({ invoicePayments: 60000, exchange: 40000, total: 100000 });
+  });
+
   it('extra revenue in the period is cash; no period counts everything', () => {
     const extras = [{ date: '2026-09-05T00:00:00.000Z', amount: 4000 }, { date: '2026-08-05T00:00:00.000Z', amount: 1000 }];
     expect(run(september, [], [], extras)).toMatchObject({ extraRevenue: 4000, total: 4000 });

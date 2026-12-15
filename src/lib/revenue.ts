@@ -15,6 +15,7 @@
  * invoices fall back to their own createdAt.
  */
 
+import { isSale } from '@/lib/analytics/sale-value';
 import {
   parseISO, format, startOfDay, startOfWeek, startOfMonth, startOfQuarter, startOfYear,
   endOfDay, endOfWeek, endOfMonth, endOfQuarter, endOfYear,
@@ -65,7 +66,7 @@ export function buildRevenueEvents(
   };
 
   for (const inv of invoices || []) {
-    if (!inv?.createdAt || inv.status === 'Refunded') continue;
+    if (!inv?.createdAt || !isSale(inv)) continue;
     push(getInvoiceRevenueDate(inv, ordersById), inv.grandTotal || 0, 'invoice');
   }
   for (const o of orders || []) {

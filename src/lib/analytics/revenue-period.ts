@@ -1,4 +1,5 @@
 /** Dashboard revenue for a period: sales at their source-order date, open booked orders and other income. */
+import { isSale } from '@/lib/analytics/sale-value';
 import type { AdditionalRevenue, Invoice, Order } from '@/lib/store';
 import { invoiceSaleValue } from './sale-value';
 import { bookedAsSale } from '@/lib/order-stage';
@@ -23,7 +24,7 @@ export function revenueForPeriod(rows: Rows, from: Date, to = new Date(8.64e15))
   const within = makeWithin(from, to);
   const ordersById = new Map(rows.orders.map(o => [o.id, o]));
   const { jewellery } = splitAllCoinSales(rows.invoices);
-  return jewellery.filter(i => i.createdAt && i.status !== 'Refunded' && within(revenueDate(i, ordersById))).reduce((sum, i) => sum + invoiceSaleValue(i), 0)
+  return jewellery.filter(i => i.createdAt && isSale(i) && within(revenueDate(i, ordersById))).reduce((sum, i) => sum + invoiceSaleValue(i), 0)
     + rows.orders.filter(o => bookedAsSale(o) && within(o.createdAt)).reduce((sum, o) => sum + (Number(o.subtotal) || 0), 0)
     + rows.extraRevenues.filter(r => within(r.date)).reduce((sum, r) => sum + (Number(r.amount) || 0), 0);
 }
@@ -33,7 +34,7 @@ export function coinRevenueForPeriod(rows: Pick<Rows, 'invoices' | 'orders'>, fr
   const within = makeWithin(from, to);
   const ordersById = new Map(rows.orders.map(o => [o.id, o]));
   const { coins } = splitAllCoinSales(rows.invoices);
-  return coins.filter(i => i.createdAt && i.status !== 'Refunded' && within(revenueDate(i, ordersById))).reduce((sum, i) => sum + invoiceSaleValue(i), 0);
+  return coins.filter(i => i.createdAt && isSale(i) && within(revenueDate(i, ordersById))).reduce((sum, i) => sum + invoiceSaleValue(i), 0);
 }
 
 /**
@@ -44,6 +45,6 @@ export function goldRevenueForPeriod(rows: Rows, from: Date, to = new Date(8.64e
   const within = makeWithin(from, to);
   const ordersById = new Map(rows.orders.map(o => [o.id, o]));
   const { jewellery } = splitAllCoinSales(rows.invoices);
-  return jewellery.filter(i => i.createdAt && i.status !== 'Refunded' && within(revenueDate(i, ordersById))).reduce((sum, i) => sum + invoiceGoldPart(i, invoiceSaleValue(i)), 0)
+  return jewellery.filter(i => i.createdAt && isSale(i) && within(revenueDate(i, ordersById))).reduce((sum, i) => sum + invoiceGoldPart(i, invoiceSaleValue(i)), 0)
     + rows.orders.filter(o => bookedAsSale(o) && within(o.createdAt)).reduce((sum, o) => sum + orderGoldPart(o, Number(o.subtotal) || 0), 0);
 }

@@ -6,6 +6,7 @@
  * section of AnalyticsView under the shared range. Walk-ins count as one row (lib/walk-in.ts).
  */
 
+import { isSale } from '@/lib/analytics/sale-value';
 import React, { useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useAppStore } from '@/lib/store';
@@ -34,7 +35,7 @@ export function CustomerBreakdown({ range: dateRange }: { range: DateRange | und
   const filteredInvoices = useMemo(() => {
     // Exclude refunded invoices so they don't inflate customer spend — matches
     // the Analytics overview, which also drops Refunded invoices.
-    const base = generatedInvoices.filter(invoice => invoice?.status !== 'Refunded');
+    const base = generatedInvoices.filter(invoice => isSale(invoice));
     if (!dateRange || !dateRange.from) return base;
     const toDate = dateRange.to ? endOfDay(dateRange.to) : endOfDay(new Date());
     return base.filter(invoice => {

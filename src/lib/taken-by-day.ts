@@ -17,6 +17,7 @@
  * Pure: the web dialog draws it, the phones follow it.
  */
 
+import { isSale } from '@/lib/analytics/sale-value';
 import { format, startOfDay, addDays } from 'date-fns';
 import type { AdditionalRevenue, Invoice, InvoiceItem, Order, Repair } from '@/lib/store';
 import { invoiceSaleValue } from '@/lib/analytics/sale-value';
@@ -141,7 +142,7 @@ export function takenEntries(input: TakenInput, from: Date, to: Date): { entries
   const entries: TakenEntry[] = [];
 
   for (const inv of jewellery) {
-    if (!inv.createdAt || inv.status === 'Refunded') continue;
+    if (!inv.createdAt || !isSale(inv)) continue;
     const at = revenueDate(inv, ordersById);
     if (!inWindow(at)) continue;
     const paid: Partial<MethodSplit> = {};
@@ -189,7 +190,7 @@ export function takenEntries(input: TakenInput, from: Date, to: Date): { entries
   }
 
   const coinRows = coins
-    .filter(i => i.createdAt && i.status !== 'Refunded' && inWindow(revenueDate(i, ordersById)))
+    .filter(i => i.createdAt && isSale(i) && inWindow(revenueDate(i, ordersById)))
     .map(i => ({ at: revenueDate(i, ordersById), amount: invoiceSaleValue(i) }));
   return { entries, coins: coinRows };
 }

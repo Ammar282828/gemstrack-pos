@@ -17,6 +17,15 @@ import type { Invoice } from '@/lib/store';
 
 type SaleLike = Pick<Invoice, 'grandTotal'> & Parameters<typeof invoiceExchanges>[0];
 
+/**
+ * Whether an invoice counts as a sale. A refunded one does not; nor does one handed back for store credit
+ * (`returnedToCredit`, lib/store-credit.ts: the owner, 2026-12-15, "right now they have technically not bought
+ * anything … when they buy the new thing, the credit will be used and that can be added to revenue"). The money
+ * it took still came in on its day (Cash In and Today's cash keep it); the sale is counted when the credit is spent.
+ */
+export const isSale = (inv: { status?: string | null; returnedToCredit?: string | null } | null | undefined): boolean =>
+  !!inv && inv.status !== 'Refunded' && !inv.returnedToCredit;
+
 export function invoiceSaleValue(inv: SaleLike | null | undefined): number {
   if (!inv) return 0;
   return (Number(inv.grandTotal) || 0) + exchangeTotal(invoiceExchanges(inv));
