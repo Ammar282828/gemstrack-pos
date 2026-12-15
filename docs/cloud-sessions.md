@@ -57,3 +57,12 @@ as stored); a pushed commit then deploys whatever waited.
 
 A cloud session cannot test this token by calling GitHub itself: its network proxy attaches the session's own GitHub login, so
 a call answers 200 (and the session token's expiry) whatever the secret holds. Only a deploy tells: its step 0 clones with it.
+
+## Android builds (2026-12-12)
+
+`scripts/cloud/android-setup.sh`, started in the background by the session-start hook (log `/tmp/android-setup.log`):
+the Android SDK in `/opt/android-sdk` (platform and build-tools 37), a Gradle init script that sends Maven Central
+(Gradle's and Robolectric's downloads) to Google's mirror, since Central answers cloud machines with 429, and the
+release signing key from Secret Manager (`android-upload-keystore`, `android-upload-keystore-password` in
+gemstrack-pos, readable by `claude-cloud@`) into `~/.android-signing`. Until the owner stores those two secrets, a
+cloud session has no signing key: the key must never live only in a container.
