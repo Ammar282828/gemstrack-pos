@@ -83,6 +83,8 @@ data class Invoice(
     val shopifyDelivery: String? = null,
     val shopifyTracking: ShopifyTracking? = null,
     val shopifyDeliveryAt: String? = null,
+    /** Handed back for store credit (the credit's id, store-credit.ts): no longer a sale until the credit is spent. */
+    val returnedToCredit: String? = null,
 ) {
     companion object : Decodable<Invoice> {
         override fun fromMap(m: Map<String, Any?>): Invoice {
@@ -133,6 +135,7 @@ data class Invoice(
                 whatsappOrder = c.obj("whatsappOrder", WhatsAppOrder),
                 shopifyDelivery = c.string("shopifyDelivery"),
                 shopifyTracking = c.obj("shopifyTracking", ShopifyTracking),
+                returnedToCredit = c.string("returnedToCredit")?.takeIf { it.isNotBlank() },
                 shopifyDeliveryAt = c.string("shopifyDeliveryAt"),
             )
         }

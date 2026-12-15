@@ -187,7 +187,7 @@ object CustomerKit {
             }
             map[id] = cur.copy(spent = cur.spent + total, count = cur.count + 1, lastAt = last)
         }
-        for (inv in invoices) if (inv.status != InvoiceStatus.refunded) bump(inv.customerId, invoiceSaleValue(inv), inv.createdAt)
+        for (inv in invoices) if (erp.core.logic.isSale(inv)) bump(inv.customerId, invoiceSaleValue(inv), inv.createdAt)
         for ((key, o) in owed.byKey) {
             val cur = map[key]
             if (cur != null) map[key] = cur.copy(owed = o.amount)

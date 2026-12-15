@@ -77,7 +77,7 @@ object Coins {
         var outstanding = 0.0
         var bills = 0
         for (inv in invoices) {
-            if (inv.status == InvoiceStatus.refunded) continue
+            if (!isSale(inv)) continue
             bills += 1
             revenue += invoiceSaleValue(inv)
             outstanding += max(0.0, inv.balanceDue)

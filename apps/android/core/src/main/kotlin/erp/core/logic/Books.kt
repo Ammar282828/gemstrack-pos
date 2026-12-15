@@ -317,7 +317,7 @@ private fun prepare(input: BooksInput, opts: BooksOptions): Prepared {
     val productsBySku = HashMap<String, Product>().also { m -> for (p in input.products) if (!m.containsKey(p.sku)) m[p.sku] = p }
     val (jewellery, coins) = Coins.splitAll(invoices)
     fun dated(list: List<Invoice>): List<Dated<Invoice>> =
-        list.filter { JS.has(it.createdAt) && it.status != InvoiceStatus.refunded }
+        list.filter { JS.has(it.createdAt) && isSale(it) }
             .map { Dated(it, JS.parseISO(revenueDate(it, ordersById))) }
             .filter { it.at != null }
 
@@ -329,7 +329,7 @@ private fun prepare(input: BooksInput, opts: BooksOptions): Prepared {
         val prev = firstSale[key]
         if (prev == null || at.isBefore(prev)) firstSale[key] = at
     }
-    for (inv in invoices) if (JS.has(inv.createdAt) && inv.status != InvoiceStatus.refunded) seen(saleCustomerKey(inv, nameOf), JS.parseISO(revenueDate(inv, ordersById)))
+    for (inv in invoices) if (JS.has(inv.createdAt) && isSale(inv)) seen(saleCustomerKey(inv, nameOf), JS.parseISO(revenueDate(inv, ordersById)))
     for (o in orders) if (bookedAsSale(o)) seen(saleCustomerKey(o, nameOf), JS.parseISO(o.createdAt))
 
     return Prepared(

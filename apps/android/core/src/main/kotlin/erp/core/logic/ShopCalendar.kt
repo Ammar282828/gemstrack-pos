@@ -76,7 +76,7 @@ fun shopCalendarDays(invoices: List<Invoice>, orders: List<Order>): Map<String, 
         val day = days.getOrPut(key) { ShopCalendarDay() }
         day.invoices += 1
         // The sale's value, part-exchange included — as Analytics and the dashboard count it.
-        if (inv.status != InvoiceStatus.refunded) day.total += invoiceSaleValue(inv)
+        if (isSale(inv)) day.total += invoiceSaleValue(inv)
         events.getOrPut(key) { mutableListOf() }.add(
             ShopCalendarEvent(
                 id = "i:" + inv.id, docId = inv.id, isInvoice = true, createdAt = inv.createdAt,

@@ -121,7 +121,7 @@ object DashTaken {
     ): List<DashTakenEntry> {
         val out = ArrayList<DashTakenEntry>()
         for (inv in jewellery) {
-            if (inv.status == InvoiceStatus.refunded || inv.createdAt.isEmpty()) continue
+            if (!erp.core.logic.isSale(inv) || inv.createdAt.isEmpty()) continue
             val iso = DashRules.revenueDate(inv, ordersById)
             val at = DashDate.parseISO(iso) ?: continue
             val value = invoiceSaleValue(inv)

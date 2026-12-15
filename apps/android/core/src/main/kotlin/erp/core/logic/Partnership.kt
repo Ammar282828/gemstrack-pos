@@ -243,7 +243,7 @@ object ShareholderFigures {
         val totalExpenses = businessExpenses.fold(0.0) { acc, e -> acc + e.amount }
 
         val countedInvoices = invoices
-            .filter { inv -> JS.has(inv.createdAt) && inv.status != InvoiceStatus.refunded && revenueDate(inv, ordersById) >= revenueCutoff }
+            .filter { inv -> JS.has(inv.createdAt) && isSale(inv) && revenueDate(inv, ordersById) >= revenueCutoff }
         val invoiceRevenue = countedInvoices
             .fold(0.0) { acc, inv -> acc + invoiceSaleValue(inv) } // part-exchange included, as Analytics
         val invoiceGold = countedInvoices.fold(0.0) { acc, inv -> acc + GoldApart.invoiceGoldPart(inv, invoiceSaleValue(inv)) }

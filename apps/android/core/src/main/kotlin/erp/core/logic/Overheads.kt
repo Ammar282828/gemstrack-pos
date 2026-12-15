@@ -121,7 +121,7 @@ object Overheads {
         val out = LinkedHashMap<String, OverheadRevenue>()
 
         for (inv in invoices) {
-            if (inv.createdAt.isEmpty() || inv.status == InvoiceStatus.refunded) continue
+            if (inv.createdAt.isEmpty() || !isSale(inv)) continue
             val fromOrder = if (JS.has(inv.sourceOrderId)) byId[inv.sourceOrderId ?: ""]?.createdAt else null
             val dated = if (JS.has(fromOrder)) (fromOrder ?: "") else inv.createdAt
             val d = JS.parseISO(dated) ?: continue

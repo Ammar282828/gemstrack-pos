@@ -73,4 +73,14 @@ class StoreCreditTests {
         assertEquals(listOf("Store credit · INV-000100"), sale.exchanges.map { it.description })
         assertEquals("Priced at 21k at 30,000/g. Store credit · INV-000100 takes PKR 60,000 off; anything over stays as their credit.", StoreCredits.usedNote(st))
     }
+
+    // sale-value.ts isSale: a sale handed back for store credit is no sale until the credit is spent.
+    @Test fun anInvoiceReturnedToCreditIsNoSale() {
+        assertTrue(erp.core.logic.isSale(inv("INV-000300", 1.0)))
+        assertFalse(erp.core.logic.isSale(inv("INV-000301", 1.0, status = "Refunded")))
+        val back = DocJSON.decode<Invoice>("INV-000100", mapOf("customerName" to "Ali", "grandTotal" to 100_000, "amountPaid" to 100_000, "items" to emptyList<Any>(), "returnedToCredit" to "C1"))
+        assertEquals("C1", back.returnedToCredit)
+        assertFalse(erp.core.logic.isSale(back))
+        assertFalse(erp.core.logic.isSale(null))
+    }
 }

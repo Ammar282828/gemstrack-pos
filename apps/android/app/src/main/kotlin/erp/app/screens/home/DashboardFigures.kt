@@ -431,19 +431,19 @@ class DashFigures(
         val coinEvents = ArrayList<Event>()
         var invoicesToday = 0
         for (inv in invoices) {
-            if (inv.status == InvoiceStatus.refunded) continue
+            if (!erp.core.logic.isSale(inv)) continue
             val at = DashDate.parseISO(DashRules.revenueDate(inv, ordersById)) ?: continue
             if (at >= todayStart) invoicesToday += 1
         }
         val (jewellery, coins) = AnaCoins.splitAll(invoices)
         for (inv in jewellery) {
-            if (inv.status == InvoiceStatus.refunded || inv.createdAt.isEmpty()) continue
+            if (!erp.core.logic.isSale(inv) || inv.createdAt.isEmpty()) continue
             val at = DashDate.parseISO(DashRules.revenueDate(inv, ordersById)) ?: continue
             val value = invoiceSaleValue(inv)
             events += Event(at, value, GoldApart.invoiceGoldPart(inv, value))
         }
         for (inv in coins) {
-            if (inv.status == InvoiceStatus.refunded || inv.createdAt.isEmpty()) continue
+            if (!erp.core.logic.isSale(inv) || inv.createdAt.isEmpty()) continue
             val at = DashDate.parseISO(DashRules.revenueDate(inv, ordersById)) ?: continue
             coinEvents += Event(at, invoiceSaleValue(inv))
         }

@@ -21,6 +21,12 @@ import erp.core.models.Payment
 // An older invoice made from an order kept its exchange inside a lumped "Advance from Order"
 // payment and has no exchange field; its grandTotal already includes it, and nothing is added.
 
+/**
+ * Whether an invoice counts as a sale (sale-value.ts `isSale`): a refunded one does not, nor one handed back for store
+ * credit (`returnedToCredit`; owner, 2026-12-15). Its money still came in on its day (Cash In, Today's cash keep it).
+ */
+fun isSale(inv: Invoice?): Boolean = inv != null && inv.status != erp.core.models.InvoiceStatus.refunded && inv.returnedToCredit.isNullOrEmpty()
+
 fun invoiceSaleValue(inv: Invoice?): Double {
     if (inv == null) return 0.0
     return (if (inv.grandTotal.isNaN()) 0.0 else inv.grandTotal) + exchangeTotal(invoiceExchanges(inv))

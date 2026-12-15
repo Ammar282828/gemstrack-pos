@@ -164,7 +164,7 @@ class AnaFigures {
             val (jewellery, coins) = AnaCoins.splitAll(books.invoices)
 
             val inRange: (Invoice) -> Boolean = { inv ->
-                if (inv.status == InvoiceStatus.refunded) false
+                if (!erp.core.logic.isSale(inv)) false
                 else range == null || (inv.createdAt.isNotEmpty() && scope.has(revenueDate(inv)))
             }
             val filteredInvoices = jewellery.filter(inRange)
@@ -450,7 +450,7 @@ object AnaBreakdown {
     fun invoices(books: AnaBooks, range: AnaRange?): List<Invoice> {
         val scope = AnaScope(range)
         return books.invoices.filter { inv ->
-            if (inv.status == InvoiceStatus.refunded) false else range == null || (inv.createdAt.isNotEmpty() && scope.has(inv.createdAt))
+            if (!erp.core.logic.isSale(inv)) false else range == null || (inv.createdAt.isNotEmpty() && scope.has(inv.createdAt))
         }
     }
 
@@ -573,7 +573,7 @@ class AnaHistory(
             }
 
             for (inv in jewellery) {
-                if (inv.status == InvoiceStatus.refunded || inv.createdAt.isEmpty()) continue
+                if (!erp.core.logic.isSale(inv) || inv.createdAt.isEmpty()) continue
                 val date = AnaRules.revenueDate(inv, ordersById)
                 val d = AnaDate.parseISO(date) ?: continue
                 val value = invoiceSaleValue(inv)
