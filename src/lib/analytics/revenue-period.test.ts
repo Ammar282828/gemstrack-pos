@@ -23,6 +23,13 @@ describe('dashboard and widget revenue', () => {
     expect(revenueForPeriod({ invoices, orders, extraRevenues: [extra(50, '2026-10-08')] }, from, to)).toBe(350);
   });
 
+  it('a sale handed back for store credit is no sale until the credit is spent, and that sale counts whole', () => {
+    const returned = invoice({ id: 'INV-r', grandTotal: 275, exchanges: [{ description: '33g 21k', value: 1044 }], returnedToCredit: 'SC-INV-r' });
+    expect(revenueForPeriod({ invoices: [returned], orders: [], extraRevenues: [] }, from, to)).toBe(0);
+    const spent = invoice({ id: 'INV-n', grandTotal: 100, exchanges: [{ description: 'Store credit · INV-r', value: 1319 }] });
+    expect(revenueForPeriod({ invoices: [returned, spent], orders: [], extraRevenues: [] }, from, to)).toBe(1419);
+  });
+
   it('uses Karachi day and month boundaries, including bare dates, with an exclusive end', () => {
     const extraRevenues = [extra(100, '2026-09-30T18:59:59.999Z'), extra(200, '2026-09-30T19:00:00.000Z'), extra(300, '2026-10-01'), extra(400, '2026-10-31T18:59:59.999Z'), extra(500, '2026-10-31T19:00:00.000Z'), extra(999, 'invalid')];
     const rows = { invoices: [], orders: [], extraRevenues };

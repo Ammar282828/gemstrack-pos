@@ -21,6 +21,7 @@
  * so House of Mina sees its silver.
  */
 
+import { isSale } from '@/lib/analytics/sale-value';
 import {
   addDays, addMonths, addWeeks, differenceInCalendarDays, eachMonthOfInterval, endOfDay, endOfMonth, format, getYear,
   parseISO, startOfDay, startOfMonth, startOfWeek, subDays, subMonths, subYears,
@@ -255,7 +256,7 @@ function prepare(input: BooksInput, opts: BooksOptions = {}): Prepared {
   const firstOf = <T,>(rows: T[], id: (r: T) => string) => { const m = new Map<string, T>(); for (const r of rows) { const k = id(r); if (!m.has(k)) m.set(k, r); } return m; };
   const { jewellery, coins } = splitAllCoinSales(invoices);
   const dated = (list: Invoice[]): Dated<Invoice>[] =>
-    list.filter(inv => inv.createdAt && inv.status !== 'Refunded')
+    list.filter(inv => inv.createdAt && isSale(inv))
       .map(inv => ({ item: inv, t: timeOf(getInvoiceRevenueDate(inv, ordersById)) })).filter(d => !Number.isNaN(d.t));
 
   // The first time each named customer bought anything: any invoice (coins too) or order that counts as a sale.
@@ -267,7 +268,7 @@ function prepare(input: BooksInput, opts: BooksOptions = {}): Prepared {
     const prev = firstSale.get(key);
     if (prev === undefined || t < prev) firstSale.set(key, t);
   };
-  for (const inv of invoices) if (inv.createdAt && inv.status !== 'Refunded') seen(inv, timeOf(getInvoiceRevenueDate(inv, ordersById)));
+  for (const inv of invoices) if (inv.createdAt && isSale(inv)) seen(inv, timeOf(getInvoiceRevenueDate(inv, ordersById)));
   for (const o of orders) if (bookedAsSale(o)) seen(o, timeOf(o.createdAt));
 
   return {

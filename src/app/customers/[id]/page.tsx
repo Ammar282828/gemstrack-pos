@@ -2,6 +2,7 @@
 
 "use client";
 
+import { isSale } from '@/lib/analytics/sale-value';
 import { StoreCreditNotice } from '@/components/customer/store-credit-notice';
 import { useSeesMoney } from '@/lib/use-sees-money';
 import { orderFullAmount } from '@/lib/order-payment';
@@ -146,7 +147,7 @@ export default function CustomerDetailPage() {
     .byKey.get(customerId)?.amount ?? 0;
   // Credit they have paid ahead on invoices (lib/invoice-credit.ts): the owner can hand it back.
   const creditInvoices = customerInvoices.map(i => ({ inv: i, credit: creditHeld(i) })).filter(c => c.credit > 0);
-  const bought = customerInvoices.reduce((n, i) => n + (i.status === 'Refunded' ? 0 : invoiceSaleValue(i)), 0);
+  const bought = customerInvoices.reduce((n, i) => n + (isSale(i) ? invoiceSaleValue(i) : 0), 0);
 
   const invoiceRows = customerInvoices.map(invoice => (
     <Link key={invoice.id} href={`/invoices/${invoice.id}`} className="flex items-center justify-between gap-3 py-3">

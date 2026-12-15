@@ -6,6 +6,7 @@
  * gross line-item revenue, before invoice discounts and trade-ins.
  */
 
+import { isSale } from '@/lib/analytics/sale-value';
 import React, { useMemo } from 'react';
 import { useAppStore } from '@/lib/store';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
@@ -25,7 +26,7 @@ export function CategoryBreakdown({ range: dateRange }: { range: DateRange | und
   const filteredInvoices = useMemo(() => {
     // Exclude refunded invoices so they don't inflate category revenue — matches
     // the Analytics overview, which also drops Refunded invoices.
-    const base = generatedInvoices.filter(invoice => invoice?.status !== 'Refunded');
+    const base = generatedInvoices.filter(invoice => isSale(invoice));
     if (!dateRange || !dateRange.from) return base;
     const toDate = dateRange.to ? endOfDay(dateRange.to) : endOfDay(new Date());
     return base.filter(invoice => {

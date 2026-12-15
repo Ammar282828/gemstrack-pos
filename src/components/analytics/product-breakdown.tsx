@@ -9,6 +9,7 @@
  * and trade-ins, so it runs higher than the net total on the Overview.
  */
 
+import { isSale } from '@/lib/analytics/sale-value';
 import React, { useMemo, useState } from 'react';
 import { useAppStore } from '@/lib/store';
 import { Card, CardContent } from '@/components/ui/card';
@@ -34,7 +35,7 @@ export function ProductBreakdown({ range: dateRange }: { range: DateRange | unde
   const filteredInvoices = useMemo(() => {
     // Exclude refunded invoices so they don't inflate product revenue — matches
     // the Analytics overview, which also drops Refunded invoices.
-    const base = generatedInvoices.filter(invoice => invoice?.status !== 'Refunded');
+    const base = generatedInvoices.filter(invoice => isSale(invoice));
     if (!dateRange || !dateRange.from) return base;
     const toDate = dateRange.to ? endOfDay(dateRange.to) : endOfDay(new Date());
     return base.filter(invoice => {
