@@ -153,6 +153,10 @@ struct CustomerScreen: View {
             .houseRows()
             // Staff see who they are and their documents, never what they spent or owe (decision "Staff see no money").
             if session.seesMoney { Group { owedSection(f.owing) }.houseRows() }
+            // Store credit held for them (decision "Store credit"): owners only, as `store_credits` is theirs.
+            Section { StoreCreditNotice(customerId: f.customer.id) }
+                .listRowInsets(EdgeInsets(top: 4, leading: 16, bottom: 4, trailing: 16))
+                .listRowBackground(Color.clear)
         } right: { Group {
             invoicesSection(f.invoices)
             ordersSection(f.orders)
@@ -687,7 +691,7 @@ extension CustomerScreen {
         switch macTab {
         case .invoices:
             var parts = [count(f.invoices.count, "invoice")]
-            let billed = f.invoices.filter { (i: Invoice) in i.status != .refunded }
+            let billed = f.invoices.filter { (i: Invoice) in isSale(i) }
                 .reduce(0.0) { (sum: Double, i: Invoice) in sum + invoiceSaleValue(i) }
             guard session.seesMoney else { return parts }
             if billed > 0 { parts.append("\(Money.pkrLac(billed)) billed") }

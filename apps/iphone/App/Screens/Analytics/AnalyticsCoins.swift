@@ -73,7 +73,7 @@ enum AnaCoins {
         var revenue = 0.0
         var outstanding = 0.0
         var bills = 0
-        for inv in invoices where inv.status != .refunded {
+        for inv in invoices where isSale(inv) {
             bills += 1
             revenue += invoiceSaleValue(inv)
             outstanding += max(0, inv.balanceDue)

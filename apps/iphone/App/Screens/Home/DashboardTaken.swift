@@ -114,7 +114,7 @@ enum DashTaken {
     static func entries(jewellery: [Invoice], orders: [Order], ordersById: [String: Order], revenues: [AdditionalRevenue],
                         repairs: [Repair]) -> [DashTakenEntry] {
         var out: [DashTakenEntry] = []
-        for inv in jewellery where inv.status != .refunded && !inv.createdAt.isEmpty {
+        for inv in jewellery where isSale(inv) && !inv.createdAt.isEmpty {
             let iso = DashRules.revenueDate(of: inv, orders: ordersById)
             guard let at = DashDate.parseISO(iso) else { continue }
             let value = invoiceSaleValue(inv)

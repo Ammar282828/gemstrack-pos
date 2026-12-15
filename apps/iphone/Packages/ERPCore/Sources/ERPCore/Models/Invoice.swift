@@ -55,6 +55,9 @@ public struct Invoice: Decodable, Identifiable, Hashable {
     public let shopifyCheckoutUrl: String?
     public let status: InvoiceStatus?
     public let refundedAt: String?
+    /// Handed back for store credit (lib/store-credit.ts): the credit's id. Not a sale while it is (`isSale`); its payments
+    /// still came in on their days.
+    public let returnedToCredit: String?
     /// The key in the customer's link to this invoice (lib/share-token.ts).
     public let shareToken: String?
     /// The 24k rate typed as the sale was made, for the shop's own margin; never the customer's.
@@ -75,7 +78,7 @@ public struct Invoice: Decodable, Identifiable, Hashable {
         case paymentHistory, sourceOrderId, source, notes
         case shopifyFulfillment, shopifyFinancialStatus, shopifyCancelledAt, shopifyTransactionIds
         case shopifySyncedAt, shopifyOrderName, shopifyOrderId, shopifyOrderNumber, shopifyDraftOrderId
-        case shopifyCheckoutUrl, status, refundedAt, shareToken, costRate24k, sentOnWhatsApp, acquisitionSource, whatsappOrder
+        case shopifyCheckoutUrl, status, refundedAt, returnedToCredit, shareToken, costRate24k, sentOnWhatsApp, acquisitionSource, whatsappOrder
         case shopifyDelivery, shopifyTracking, shopifyDeliveryAt
     }
 
@@ -119,6 +122,7 @@ public struct Invoice: Decodable, Identifiable, Hashable {
         shopifyCheckoutUrl = c.string(.shopifyCheckoutUrl)
         status = c.word(.status)
         refundedAt = c.string(.refundedAt)
+        returnedToCredit = c.string(.returnedToCredit).flatMap { $0.isEmpty ? nil : $0 }
         shareToken = c.string(.shareToken)
         costRate24k = c.double(.costRate24k)
         sentOnWhatsApp = c.object(.sentOnWhatsApp)

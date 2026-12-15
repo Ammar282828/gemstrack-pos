@@ -457,7 +457,7 @@ struct DashDueRow: View {
 
     private var spoken: String {
         let words = PromiseWords.say(due.timing).text
-        var s = "\(due.customer), \(due.isRepair ? "repair" : "order") \(due.ref), \(words)"
+        var s = "\(due.customer), \(due.kindWord) \(due.ref), \(words)"
         if due.amount > 0 && session.seesMoney { s += ", \(Money.pkr(due.amount))" }
         return s
     }

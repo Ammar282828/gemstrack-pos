@@ -46,7 +46,7 @@ public enum ShareholderFigures {
         let totalExpenses = businessExpenses.reduce(0) { $0 + $1.amount }
 
         let countedInvoices = invoices
-            .filter { inv in JS.has(inv.createdAt) && inv.status != .refunded && revenueDate(inv, ordersById) >= revenueCutoff }
+            .filter { inv in JS.has(inv.createdAt) && isSale(inv) && revenueDate(inv, ordersById) >= revenueCutoff }
         let invoiceRevenue = countedInvoices
             .reduce(0) { $0 + invoiceSaleValue($1) } // part-exchange included, as Analytics
         let invoiceGold = countedInvoices.reduce(0) { $0 + GoldApart.invoiceGoldPart($1, invoiceSaleValue($1)) }

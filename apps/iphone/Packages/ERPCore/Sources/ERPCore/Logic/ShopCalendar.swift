@@ -61,7 +61,7 @@ public func shopCalendarDays(invoices: [Invoice], orders: [Order]) -> [String: S
         let key = ERPDate.karachiDay(placed)
         days[key, default: ShopCalendarDay()].invoices += 1
         // The sale's value, part-exchange included — as Analytics and the dashboard count it.
-        if inv.status != .refunded { days[key, default: ShopCalendarDay()].total += invoiceSaleValue(inv) }
+        if isSale(inv) { days[key, default: ShopCalendarDay()].total += invoiceSaleValue(inv) }
         days[key, default: ShopCalendarDay()].events.append(ShopCalendarEvent(
             id: "i:" + inv.id, docId: inv.id, isInvoice: true, createdAt: inv.createdAt,
             customerName: inv.customerName, grandTotal: inv.grandTotal,

@@ -129,6 +129,7 @@ struct Dashboard: View {
             book.hisaab.need()
             book.expenses.need()
             book.revenue.need()
+            book.storeCredits.need()
         }
     }
 
@@ -158,7 +159,7 @@ struct Dashboard: View {
     private var figuresKey: [Int] {
         [book.orders.revision, book.invoices.revision, book.revenue.revision, book.expenses.revision,
          book.karigars.revision, book.karigarJobs.revision, book.repairs.revision, book.customers.revision,
-         book.hisaab.revision, Int(now.timeIntervalSince1970 / 900), ready ? 1 : 0, covered ? 1 : 0]
+         book.hisaab.revision, book.storeCredits.revision, Int(now.timeIntervalSince1970 / 900), ready ? 1 : 0, covered ? 1 : 0]
     }
 
     private func reckonFigures() async {
@@ -167,12 +168,14 @@ struct Dashboard: View {
         let orders = book.orders.items, invoices = book.invoices.items, revenues = book.revenue.items
         let expenses = book.expenses.items, karigars = book.karigars.items, karigarJobs = book.karigarJobs.items
         let repairs = book.repairs.items, customers = book.customers.items, hisaab = book.hisaab.items
+        // Store credit is the owners' (decision "Store credit"); staff's Due to customers carries none.
+        let credits = session.isOwner ? book.storeCredits.items : []
         let at = now
         // The first figures are what the person is waiting for; a refresh after the books moved is not.
         let made = await Task.detached(priority: figures == nil ? TaskPriority.userInitiated : TaskPriority.utility) {
             DashFigures(orders: orders, invoices: invoices, revenues: revenues, expenses: expenses,
                         karigars: karigars, karigarJobs: karigarJobs, repairs: repairs, customers: customers,
-                        hisaab: hisaab, now: at)
+                        hisaab: hisaab, storeCredits: credits, now: at)
         }.value
         guard !Task.isCancelled else { return }
         figures = made

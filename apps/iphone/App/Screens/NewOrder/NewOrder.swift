@@ -76,6 +76,8 @@ struct NewOrder: View {
     @State private var karigarsMemo = Memo<[Karigar]>()
     /// Bumped on a saved order or edit, so the money tap is felt once (never per keystroke).
     @State private var saves = 0
+    /// What Use it on a store credit just did (decision "Store credit").
+    @State private var creditNote: Note?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     init(readsSlip: Bool = false, resumes: Bool = false) {
@@ -303,6 +305,8 @@ struct NewOrder: View {
                 NewOrderCustomerSection(draft: $draft, people: people, takenBy: session.shop.takenBy) {
                     CustomerField.recent(invoices: book.invoices.items, orders: book.orders.items, book: book.customers.items)
                 }
+                // Their store credit (decision "Store credit"): Use it holds the rate and takes it off the order.
+                Section { StoreCreditNotice(customerId: draft.customerId, onUse: { useStoreCredit($0) }, usedIds: creditsOnBill) }
                 NewOrderPromisedSection(draft: $draft)
             case .pieces:
                 if ratesFirst { NewOrderRatesSection(draft: $draft, settings: settings) }
@@ -361,6 +365,7 @@ struct NewOrder: View {
         .scrollDismissesKeyboard(.interactively)
         .navigationTitle(edit.map { "Edit \($0.orderId)" } ?? "New order")
         .navigationBarTitleDisplayMode(.inline)
+        .noteToast($creditNote)
         .toolbar {
             // The AI slip reader (NewOrderScanScreen): the ERP's own reader, its answer laid into this draft.
             // Only an owner's sign-in may use the reader, so only an owner is offered it.
@@ -581,6 +586,32 @@ struct NewOrder: View {
                 NewOrderMath.margin(draft, settings, totals)
             }
         }
+    }
+
+    /// The credits this order already carries as an exchange line.
+    private var creditsOnBill: Set<String> {
+        Set(StoreCredits.open(for: draft.customerId, book: book)
+            .filter { s in draft.exchanges.contains { spendsCredit($0.description, s.credit.fromInvoiceId) } }
+            .map(\.credit.id))
+    }
+
+    /// A customer's store credit onto this order (web order-form.tsx applyStoreCredit): the promised rate into the order's
+    /// own rates (Finalize starts from them, so the invoice keeps it) and the credit as the order's exchange line.
+    private func useStoreCredit(_ s: CreditState) {
+        PendingTyping.flush()
+        for h in heldRateEntries(s.credit.rates) {
+            draft.rates[h.field] = NewOrderFormat.boxText(h.rate, digits: 2)
+        }
+        if !draft.exchanges.contains(where: { spendsCredit($0.description, s.credit.fromInvoiceId) }) {
+            var rows = draft.exchanges.filter { !$0.isBlank }
+            var row = NewOrderExchangeDraft.blank()
+            row.description = creditLineDescription(s.credit.fromInvoiceId)
+            row.value = PaymentText.field(s.left)
+            row.valueTyped = true
+            rows.append(row)
+            draft.exchanges = rows
+        }
+        Note.show(StoreCredits.usedNote(s, bill: "order"), in: $creditNote, reduce: reduceMotion)
     }
 
     private func startOver() {

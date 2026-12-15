@@ -146,6 +146,7 @@ enum DashPath {
 
     static func order(_ id: String) -> String { item("/orders/", id) }
     static func invoice(_ id: String) -> String { item("/invoices/", id) }
+    static func customer(_ id: String) -> String { item("/customers/", id) }
     // The ERP opens a repair on its list page (/repairs?id=); there is no /repairs/<id>.
     static func repair(_ id: String) -> String { item("/repairs?id=", id) }
     static func customer(_ id: String) -> String { item("/customers/", id) }
@@ -355,10 +356,20 @@ struct DashDue: Identifiable {
     let amount: Double
     let timing: OrderTiming
     let promisedDate: String?
+    /// Store credit held for a customer who is coming back (decision "Store credit"): `ref` is the invoice it came from.
+    var isCredit = false
+    /// A store credit's held rate ("21k at 30,000/g").
+    var note: String?
 
     var isLate: Bool { timing.state == .late }
 
-    var refLine: String { isRepair ? "Repair · \(ref)" : ref }
+    /// What it is, in a word: "repair", "store credit" or "order".
+    var kindWord: String { isCredit ? "store credit" : (isRepair ? "repair" : "order") }
+
+    var refLine: String {
+        let base = isCredit ? "Store credit · \(ref)" : (isRepair ? "Repair · \(ref)" : ref)
+        return note.map { "\(base) · \($0)" } ?? base
+    }
 
     /// "3 days late", "due today", "Fri 9 Oct", "no date".
     var whenText: String {
@@ -466,14 +477,14 @@ struct DashFigures {
 
     init(orders: [Order], invoices: [Invoice], revenues: [AdditionalRevenue], expenses: [Expense],
          karigars: [Karigar], karigarJobs: [KarigarJob], repairs: [Repair], customers: [Customer],
-         hisaab: [HisaabEntry], now: Date) {
+         hisaab: [HisaabEntry], storeCredits: [StoreCredit] = [], now: Date) {
         self.now = now
         let liveKarigars = karigars.filter { ($0.deletedAt ?? "").isEmpty }
         karigarIds = Set(liveKarigars.map { $0.id })
         gatherRevenue(orders: orders, invoices: invoices, revenues: revenues, expenses: expenses, repairs: repairs)
         gatherOwed(invoices: invoices, hisaab: hisaab)
         gatherBench(orders: orders, karigarJobs: karigarJobs, karigars: liveKarigars, invoices: invoices)
-        gatherDue(orders: orders, repairs: repairs)
+        gatherDue(orders: orders, repairs: repairs, invoices: invoices, storeCredits: storeCredits)
         occasions = DashOccasions.upcoming(customers, today: now)
         recentInvoices = Array(invoices.prefix(12))
     }
@@ -513,12 +524,12 @@ struct DashFigures {
         // revenue and Analytics' are one figure; the month's coins are noted beside it. An invoice with no createdAt counts nowhere.
         var coinEvents: [Event] = []
         var invoicesToday = 0
-        for inv in invoices where inv.status != .refunded {
+        for inv in invoices where isSale(inv) {
             guard let at = DashDate.parseISO(DashRules.revenueDate(of: inv, orders: ordersById)) else { continue }
             if at >= todayStart { invoicesToday += 1 }
         }
         let split = AnaCoins.splitAll(invoices)
-        for inv in split.coins where inv.status != .refunded && !inv.createdAt.isEmpty {
+        for inv in split.coins where isSale(inv) && !inv.createdAt.isEmpty {
             guard let at = DashDate.parseISO(DashRules.revenueDate(of: inv, orders: ordersById)) else { continue }
             coinEvents.append(Event(at: at, amount: invoiceSaleValue(inv)))
         }
@@ -576,7 +587,7 @@ struct DashFigures {
         unassignedJobs = active.filter { $0.isUnassigned }
     }
 
-    private mutating func gatherDue(orders: [Order], repairs: [Repair]) {
+    private mutating func gatherDue(orders: [Order], repairs: [Repair], invoices: [Invoice], storeCredits: [StoreCredit]) {
         var list: [DashDue] = []
         // Open orders; an online order waiting for its transfer is owed nothing yet.
         for o in orders where isActiveOrder(o) && !awaitingTransfer(o) {
@@ -589,6 +600,19 @@ struct DashFigures {
             list.append(DashDue(id: "r" + r.id, path: DashPath.repair(r.id), isRepair: true, ref: r.id,
                                 customer: DashText.name(r.customerName), amount: DashRules.repairTotal(r),
                                 timing: Self.repairTiming(r, now: now), promisedDate: r.promisedDate))
+        }
+        // Store credit held for a customer who is coming back, by the day they said they would (web app/page.tsx).
+        if !storeCredits.isEmpty {
+            let bills = invoices.map(CreditBill.init), orderBills = orders.map(CreditBill.init)
+            for c in storeCredits {
+                let s = creditState(c, invoices: bills, orders: orderBills)
+                guard s.open else { continue }
+                let rates = heldRatesLine(c.rates)
+                list.append(DashDue(id: "c" + c.id, path: DashPath.customer(c.customerId), isRepair: false, ref: c.fromInvoiceId,
+                                    customer: DashText.name(c.customerName), amount: s.left,
+                                    timing: Self.creditTiming(c, now: now), promisedDate: c.comeAfter,
+                                    isCredit: true, note: rates.isEmpty ? nil : rates))
+            }
         }
         due = DashSort.stable(list, DashDue.before)
 
@@ -603,6 +627,16 @@ struct DashFigures {
 
     // TODO(logic): ERPCore's orderTiming takes an Order; the TS takes any { promisedDate, createdAt, status }, which a repair is passed as.
     /// `orderTiming({ promisedDate, createdAt: receivedAt, status: 'In Progress' })`: an Order is read from the three fields it looks at.
+    /// A store credit timed as a promise: due the day they said they would come, from the day it was given.
+    private static func creditTiming(_ c: StoreCredit, now: Date) -> OrderTiming {
+        var fields: [String: Any] = ["createdAt": c.givenOn, "status": "In Progress"]
+        if let come = c.comeAfter, !come.isEmpty { fields["promisedDate"] = come }
+        if let order = DocJSON.decode(Order.self, id: c.id, data: fields) {
+            return orderTiming(order, now: now)
+        }
+        return OrderTiming(due: nil, daysLate: 0, state: .noPromise, estimated: true)
+    }
+
     private static func repairTiming(_ r: Repair, now: Date) -> OrderTiming {
         var fields: [String: Any] = ["createdAt": r.receivedAt, "status": "In Progress"]
         if let promised = r.promisedDate { fields["promisedDate"] = promised }
@@ -650,7 +684,7 @@ struct DashFigures {
         let late = lateDue
         if let worst = late.first {
             if late.count == 1 {
-                add(worst.path, .danger, "\(worst.customer)’s \(worst.isRepair ? "repair" : "order") is late", timingLabel(worst.timing), kind: .late)
+                add(worst.path, .danger, worst.isCredit ? "\(worst.customer) was due back for their store credit" : "\(worst.customer)’s \(worst.kindWord) is late", timingLabel(worst.timing), kind: .late)
             } else {
                 add(worst.path, .danger, "\(late.count) promises past their date", "Longest: \(worst.customer), \(timingLabel(worst.timing))", kind: .late)
             }
@@ -732,7 +766,7 @@ extension DashFigures {
         for inv in recentInvoices {
             guard let at = DashDate.parseISO(inv.createdAt) else { continue }
             if at < start { return nil }
-            if inv.status != .refunded { return inv }
+            if isSale(inv) { return inv }
         }
         return nil
     }
