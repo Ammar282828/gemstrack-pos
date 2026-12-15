@@ -33,4 +33,7 @@ fi
 [ -d node_modules ] || npm ci --no-audit --no-fund --loglevel=error >/dev/null 2>&1 || echo "cloud: npm ci failed"
 node scripts/env-for-house.mjs taheri >/dev/null && node scripts/env-for-house.mjs mina >/dev/null
 [ -s "$ADC" ] && node scripts/cloud/fill-secrets.mjs
+# Android: SDK, Maven mirror and the signing key, in the background so the session starts at once.
+nohup bash scripts/cloud/android-setup.sh > /tmp/android-setup.log 2>&1 &
+[ -n "${CLAUDE_ENV_FILE:-}" ] && echo 'export ANDROID_HOME=/opt/android-sdk ANDROID_SDK_ROOT=/opt/android-sdk' >> "$CLAUDE_ENV_FILE"
 exit 0
