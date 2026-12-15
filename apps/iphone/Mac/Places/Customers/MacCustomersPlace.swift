@@ -528,6 +528,8 @@ private struct MacCustomersInspector: View {
         ScrollView {
             VStack(spacing: 12) {
                 head
+                // Store credit held for them (decision "Store credit"; owners only, drawn by the card itself).
+                StoreCreditNotice(customerId: customer.id)
                 contactSection
                 sizesSection
                 invoicesSection

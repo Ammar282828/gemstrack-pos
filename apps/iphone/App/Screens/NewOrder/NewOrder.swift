@@ -850,6 +850,7 @@ extension NewOrder {
     fileprivate func macScreen(_ totals: NewOrderMath.Totals, _ settings: Settings?) -> some View {
         macColumns(totals, settings)
             .navigationTitle(edit.map { "Edit \($0.orderId)" } ?? "New Order")
+            .noteToast($creditNote)
             .toolbar { macToolbar }
             .macRecordMenu(macMenu())
             .background { macCloseGuard }
@@ -927,6 +928,9 @@ extension NewOrder {
                 recent: { CustomerField.recent(invoices: book.invoices.items, orders: book.orders.items, book: book.customers.items) },
                 recentKey: [book.invoices.revision, book.orders.revision, book.customers.revision]
             )
+            // Their store credit (decision "Store credit"), as the iPhone's form has it under Customer: Use it holds the
+            // rate and takes it off the order.
+            Section { StoreCreditNotice(customerId: draft.customerId, onUse: { useStoreCredit($0) }, usedIds: creditsOnBill) }
             MacNewOrderPromisedSection(draft: $draft)
         }
         .formStyle(.grouped)

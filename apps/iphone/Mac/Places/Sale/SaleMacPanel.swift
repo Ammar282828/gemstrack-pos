@@ -139,6 +139,9 @@ extension SaleForm {
             // Who took the sale sits with who it is for, as New order's Customer section has it: since ERP 2.8.1 nothing
             // fills it in and since 2.8.2 no sale saves without it, so it is never folded away under For the shop.
             takenByRow
+            // Their store credit (decision "Store credit"), as the iPhone's Customer section has it: Use it holds the
+            // promised rate and puts what is left on the bill as `Store credit · INV-…`.
+            StoreCreditNotice(customerId: draft.customerId, onUse: { useStoreCredit($0) }, usedIds: creditsOnBill)
         } header: {
             Text("Customer")
         } footer: {

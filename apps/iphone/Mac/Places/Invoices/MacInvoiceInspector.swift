@@ -146,6 +146,8 @@ private struct MacInvoiceInspectorBody: View {
         ScrollView {
             VStack(spacing: 12) {
                 MacInvoiceHead(invoice: invoice, cx: cx)
+                // A credit held from this invoice: the pieces are back, the money is held (decision "Store credit").
+                CreditFromInvoiceNotice(invoiceId: invoice.id)
                 piecesSection
                 paymentsSection
                 detailsSection
