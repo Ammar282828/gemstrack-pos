@@ -36,6 +36,8 @@ import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, 
 import { AmountInput } from '@/components/ui/amount-input';
 import { RoundOffChips } from '@/components/shared/round-off-chips';
 import { ExchangeRows, type ExchangeRow, blankExchangeRow, rowsFromExchanges, exchangesFromRows, exchangeRowsTotal } from '@/components/shared/exchange-rows';
+import { StoreCreditNotice, useOpenCredits } from '@/components/customer/store-credit-notice';
+import { SALE_RATE_BOX, creditLineDescription, heldRateEntries, heldRatesLine, spendsCredit, type CreditState } from '@/lib/store-credit';
 import { invoiceExchanges } from '@/lib/exchange';
 import { FormSkeleton } from '@/components/shared/skeletons';
 import { PhoneField } from '@/components/ui/phone-field';
@@ -244,6 +246,33 @@ export function SalePage({ editInvoiceId }: { editInvoiceId?: string }) {
    * broken-down lines at today's rate, so the two figures are allowed to disagree and
    * the point is to show it when they do.
    */
+  /** The credits this bill already carries as an exchange line. */
+  const openCredits = useOpenCredits(selectedCustomerId && selectedCustomerId !== WALK_IN_CUSTOMER_VALUE ? selectedCustomerId : undefined);
+  const creditsOnBill = useMemo(() => new Set(openCredits.filter(c => exchangeRows.some(r => spendsCredit({ description: r.description }, c.credit))).map(c => c.credit.id)), [openCredits, exchangeRows]);
+  /**
+   * A customer's store credit onto this sale (lib/store-credit.ts): the rate they were promised into its box, held
+   * so Settings does not move it and never written back as the shop's rate, and what is left of the credit as the
+   * bill's exchange line (not a payment: that money came in the day it was paid).
+   */
+  const applyStoreCredit = (s: CreditState) => {
+    const held = heldRateEntries(s.credit.rates);
+    if (held.length) {
+      const boxes = held.map(([f, v]) => [SALE_RATE_BOX[f], v] as const);
+      setRateInputs(prev => ({ ...prev, ...Object.fromEntries(boxes.map(([k, v]) => [k, v.toFixed(2)])) }));
+      setHeldRates(prev => new Set([...prev, ...boxes.map(([k]) => k)]));
+      setTypedRates(prev => new Set([...prev].filter(k => !boxes.some(([b]) => b === k))));
+    }
+    setExchangeRows(rows => {
+      const kept = rows.filter(r => r.description.trim() || r.value.trim());
+      if (kept.some(r => spendsCredit({ description: r.description }, s.credit))) return rows;
+      return [...kept, { ...blankExchangeRow(), description: creditLineDescription(s.credit), value: String(s.left), valueTyped: true }];
+    });
+    toast({
+      title: 'Store credit on this sale',
+      description: [held.length ? `Priced at ${heldRatesLine(s.credit.rates)}.` : '', `${creditLineDescription(s.credit)} takes PKR ${s.left.toLocaleString()} off the bill; anything over stays as their credit.`].filter(Boolean).join(' '),
+    });
+  };
+
   const acceptScannedBill = (bill: ScannedBill) => {
     bill.items.forEach(addProductToCart);
     if (bill.customerId) setSelectedCustomerId(bill.customerId);
@@ -1115,6 +1144,12 @@ export function SalePage({ editInvoiceId }: { editInvoiceId?: string }) {
                                 aria-label="Customer contact"
                             />
                         </div>
+                        {/* Their store credit (lib/store-credit.ts): Use it holds the rate and takes it off the bill. */}
+                        <StoreCreditNotice
+                          customerId={selectedCustomerId && selectedCustomerId !== WALK_IN_CUSTOMER_VALUE ? selectedCustomerId : undefined}
+                          onUse={applyStoreCredit}
+                          usedIds={creditsOnBill}
+                        />
                         <Separator />
                         {/* With the customer, as on the order form: the address
                             is theirs, even if the charge is the bill's. */}

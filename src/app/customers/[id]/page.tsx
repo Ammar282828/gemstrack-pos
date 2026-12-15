@@ -2,6 +2,7 @@
 
 "use client";
 
+import { StoreCreditNotice } from '@/components/customer/store-credit-notice';
 import { useSeesMoney } from '@/lib/use-sees-money';
 import { orderFullAmount } from '@/lib/order-payment';
 import React, { useEffect, useState } from 'react';
@@ -203,6 +204,8 @@ export default function CustomerDetailPage() {
               )}
               {/* The one Contact row (components/customer/contact-actions.tsx); "Add phone" when there is none. */}
               <CustomerContact phone={customer.phone || customer.altPhone} customerId={customer.id} customerName={customer.name} className="max-w-sm" />
+              {/* Store credit held for them, with the rate they were promised (lib/store-credit.ts). */}
+              <StoreCreditNotice customerId={customer.id} className="max-w-xl" />
             </CardHeader>
             <CardContent className="divide-y divide-separator py-0">
               <DetailItem label="Phone" value={customer.phone} icon={<Phone className="w-4 h-4" />} />

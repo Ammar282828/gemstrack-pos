@@ -42,6 +42,8 @@ import { cn, normalizePhoneNumber } from '@/lib/utils';
 import { CategoryPicker } from '@/components/shared/category-picker';
 import { AmountInput } from '@/components/ui/amount-input';
 import { ExchangeRows, type ExchangeRow, blankExchangeRow, rowsFromExchanges, exchangesFromRows } from '@/components/shared/exchange-rows';
+import { StoreCreditNotice, useOpenCredits } from '@/components/customer/store-credit-notice';
+import { ORDER_RATE_FIELD, creditLineDescription, heldRateEntries, heldRatesLine, spendsCredit, type CreditState } from '@/lib/store-credit';
 import { rupees } from '@/lib/money';
 import { RoundOffChips } from '@/components/shared/round-off-chips';
 import { orderExchanges, orderExchangeFields, exchangeTotal, describeExchanges } from '@/lib/exchange';
@@ -508,6 +510,26 @@ export const OrderForm: React.FC<OrderFormProps & { seedFromCart?: boolean; draf
     form.setValue('advanceInExchangeValue', exchangeTotal(list), { shouldDirty: true });
     form.setValue('advanceInExchangeDescription', describeExchanges(list), { shouldDirty: true });
   }, [form]);
+
+  // The customer's store credit (lib/store-credit.ts): Use it holds the promised rate on the order (Finalize starts
+  // from the order's own rates, so the invoice keeps it) and takes the credit off as the order's exchange line.
+  const creditCustomer = formValues.customerId && formValues.customerId !== WALK_IN_CUSTOMER_VALUE ? formValues.customerId : undefined;
+  const openCredits = useOpenCredits(creditCustomer);
+  const creditRows = formValues.exchangeRows;
+  const creditsOnBill = React.useMemo(() => new Set(openCredits.filter(c => (creditRows ?? []).some(r => spendsCredit({ description: r.description }, c.credit))).map(c => c.credit.id)), [openCredits, creditRows]);
+  const applyStoreCredit = (s: CreditState) => {
+    const held = heldRateEntries(s.credit.rates);
+    for (const [f, v] of held) form.setValue(ORDER_RATE_FIELD[f], v, { shouldDirty: true });
+    const rows = (form.getValues('exchangeRows') ?? []) as ExchangeRow[];
+    if (!rows.some(r => spendsCredit({ description: r.description }, s.credit))) {
+      const kept = rows.filter(r => r.description.trim() || r.value.trim());
+      setExchangeRows([...kept, { ...blankExchangeRow(), description: creditLineDescription(s.credit), value: String(s.left), valueTyped: true }]);
+    }
+    toast({
+      title: 'Store credit on this order',
+      description: [held.length ? `Priced at ${heldRatesLine(s.credit.rates)}.` : '', `${creditLineDescription(s.credit)} takes PKR ${s.left.toLocaleString()} off; anything over stays as their credit.`].filter(Boolean).join(' '),
+    });
+  };
 
   // A new order is kept in Drafts as it is typed (components/drafts/use-work-drafts.ts); one that
   // exists already — being edited — never is. The draft's id rides in the address, so a reload,
@@ -1130,6 +1152,7 @@ export const OrderForm: React.FC<OrderFormProps & { seedFromCart?: boolean; draf
                         />
                         <FormMessage />
                     </FormItem>
+                    <StoreCreditNotice customerId={creditCustomer} onUse={applyStoreCredit} usedIds={creditsOnBill} className="sm:col-span-2" />
                     <FormField
                         control={form.control}
                         name="customerContact"

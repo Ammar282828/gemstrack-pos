@@ -967,6 +967,28 @@ Owner, 2026-11-03 ("iPad is our main order taker"):
 
 ## Money and analytics
 
+### Store credit
+
+The owner, 2026-12-15, with a printed invoice: the pieces came back; what was paid — gold taken in exchange and cash — is
+held as store credit, and the customer will choose something after a given day **at the rate they first bought at**. "We do
+not want to forget it."
+
+- **One record per credit**, Firestore `store_credits` (`lib/store-credit.ts`): customer, amount, the rates held, the invoice
+  it came from, the reason, the day given and the day they said they would come. Made by hand for the one customer it was asked for (no
+  screen makes one yet); `closed` ends one given back in cash.
+- **Wherever the customer is:** Home's Due to customers (dated by `comeAfter`, so after that day it is a late promise in
+  Needs you), the customer's page, the invoice it came from, and New sale / New order as soon as the customer is picked.
+- **Use it** (New sale, New order): the held rate into its box, held so Settings does not move it and never written back as
+  the shop's rate (an order's rates carry to Finalize), and what is left of the credit as the bill's **exchange line**
+  `Store credit · INV-…`. Not a payment: the money came in the day it was paid (the cash in that day's drawer, the gold
+  in that day's exchange), so a payment would count it as cash twice; an exchange line keeps the new sale's revenue whole and
+  stays out of Cash In. A bill smaller than the credit leaves the rest as the invoice's credit (Invoice credit).
+- **Used is read off the bills,** not written: the lines naming the credit on invoices not refunded and orders not cancelled
+  (an invoiced order counted once). Any surface that writes the line spends it; deleting the bill gives it back.
+- **Open: the returned invoice's revenue.** The returned sale still counts in December's revenue (an invoice is either a sale or
+  Refunded, and Refunded would also take the cash paid out of that day's Cash In, which was really received). When the credit is
+  spent the new sale counts too, so the two months together overstate revenue by the returned pieces' value until the owner decides.
+
 ### Invoice credit
 
 Owner, 2026-10-07: "allow invoices to go into credit". An invoice may be paid past its total; the

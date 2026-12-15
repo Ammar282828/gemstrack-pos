@@ -11,6 +11,7 @@
  * The customer's own page is `/view-invoice/<id>`.
  */
 
+import { CreditFromInvoiceNotice } from '@/components/customer/store-credit-notice';
 import { invoiceMessage } from '@/lib/customer-messages';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useIntentId } from '@/hooks/use-intent-id';
@@ -439,6 +440,8 @@ export function InvoiceViewer({ invoiceId }: { invoiceId: string }) {
               </div>
             </div>
             <MoneySplit total={invoice.grandTotal} paid={invoice.amountPaid} due={invoice.balanceDue} />
+            {/* The pieces came back and what was paid is held as store credit (lib/store-credit.ts). */}
+            <CreditFromInvoiceNotice invoiceId={invoice.id} />
             {/* The one Contact row (components/customer/contact-actions.tsx): Call, WhatsApp, Message, Send PDF, More. */}
             <CustomerContact
               phone={phoneFor}

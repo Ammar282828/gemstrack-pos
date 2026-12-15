@@ -13,6 +13,8 @@
  * sidebar. It fits one desktop screen; each list scrolls inside its own frame.
  */
 
+import { useCreditStates } from '@/components/customer/store-credit-notice';
+import { heldRatesLine } from '@/lib/store-credit';
 import { newestFirst } from '@/lib/sort-by-time';
 import { TakenByDayDialog } from '@/components/home/taken-by-day-dialog';
 import { orderFullAmount } from '@/lib/order-payment';
@@ -77,8 +79,10 @@ const TaskRow: React.FC<{
 interface Due {
   key: string;
   href: string;
-  kind: 'order' | 'repair';
+  kind: 'order' | 'repair' | 'credit';
   id: string;
+  /** A store credit's held rate ("21k at 30,000/g"). */
+  note?: string;
   customer: string;
   amount: number;
   timing: OrderTiming;
@@ -98,7 +102,7 @@ const DueRow: React.FC<{ d: Due; money: boolean }> = ({ d, money }) => {
       <span className="min-w-0 flex-1">
         <span className="block truncate text-ios-sub font-semibold text-foreground">{d.customer}</span>
         <span className="block truncate text-ios-foot text-muted-foreground">
-          {d.kind === 'repair' ? 'Repair · ' : ''}{d.id}
+          {d.kind === 'repair' ? 'Repair · ' : d.kind === 'credit' ? 'Store credit · ' : ''}{d.id}{d.note ? ` · ${d.note}` : ''}
           {when && <span className={cn('font-medium', tone !== 'quiet' && toneClasses(tone).ink)}> · {when}</span>}
         </span>
       </span>
@@ -207,6 +211,7 @@ export default function HomePage() {
       loadAdditionalRevenues, loadExpenses, loadKarigars, loadKarigarJobs, loadCustomers, loadRepairs, loadHisaab]);
 
   const [takenOpen, setTakenOpen] = React.useState(false);
+  const credits = useCreditStates();
 
   const stats = useMemo(() => {
     const now = new Date();
@@ -246,6 +251,12 @@ export default function HomePage() {
         key: `r${r.id}`, href: `/repairs?id=${encodeURIComponent(r.id)}`, kind: 'repair', id: r.id, customer: r.customerName || 'Walk-in',
         amount: repairTotal(r), timing: orderTiming({ promisedDate: r.promisedDate, createdAt: r.receivedAt, status: 'In Progress' }, now),
       })),
+      // Store credit held for a customer who is coming back (lib/store-credit.ts), by the day they said they would.
+      ...credits.filter(c => c.open).map(({ credit: c, left }): Due => ({
+        key: `c${c.id}`, href: `/customers/${encodeURIComponent(c.customerId)}`, kind: 'credit', id: c.fromInvoiceId, customer: c.customerName,
+        note: heldRatesLine(c.rates) || undefined,
+        amount: left, timing: orderTiming({ promisedDate: c.comeAfter, createdAt: c.givenOn, status: 'In Progress' }, now),
+      })),
     ].sort((a, b) => dueOrder(a.timing) - dueOrder(b.timing)
       || (a.timing.due && b.timing.due ? a.timing.due.getTime() - b.timing.due.getTime() : 0)
       || b.timing.daysLate - a.timing.daysLate);
@@ -276,7 +287,7 @@ export default function HomePage() {
       revenueMonth, expensesMonth, netMonth: revenueMonth - expensesMonth,
       recentInvoices: newestFirst(generatedInvoices, i => i.createdAt).slice(0, 12),
     };
-  }, [orders, generatedInvoices, additionalRevenues, expenses, karigars, karigarJobs, repairs, hisaabEntries]);
+  }, [orders, generatedInvoices, additionalRevenues, expenses, karigars, karigarJobs, repairs, hisaabEntries, credits]);
 
   /**
    * Everything actually waiting on a decision, worst first — grouped, not
@@ -311,7 +322,7 @@ export default function HomePage() {
       const worst = stats.lateDue[0];
       out.push({
         href: worst.href, tone: 'late', icon: CalendarClock,
-        title: stats.lateDue.length === 1 ? `${worst.customer}’s ${worst.kind} is late` : `${stats.lateDue.length} promises past their date`,
+        title: stats.lateDue.length === 1 ? (worst.kind === 'credit' ? `${worst.customer} was due back for their store credit` : `${worst.customer}’s ${worst.kind} is late`) : `${stats.lateDue.length} promises past their date`,
         detail: stats.lateDue.length === 1 ? timingLabel(worst.timing) : `Longest: ${worst.customer}, ${timingLabel(worst.timing)}`,
       });
     }
