@@ -278,6 +278,13 @@ private fun InvoiceDetail(inv: Invoice, customers: List<erp.core.models.Customer
                         onGiveBack = { act(InvoiceAct.GiveBack) },
                     )
                 }
+                // The credit this invoice became: the bill stands as it was, the pieces are back, the money is held.
+                item {
+                    val credits = erp.app.ui.rememberCreditStates().filter { it.credit.fromInvoiceId == inv.id }
+                    if (credits.isNotEmpty()) androidx.compose.foundation.layout.Column(verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp)) {
+                        credits.forEach { erp.app.ui.StoreCreditCard(it) }
+                    }
+                }
                 item { DetailsCard(inv, customers) { navigator.open(it) } }
                 item { ShopCard(inv, role) }
             }

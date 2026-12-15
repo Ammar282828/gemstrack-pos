@@ -222,6 +222,13 @@ private fun Page(f: Facts, owner: Boolean, onGiveBack: (Invoice) -> Unit, onRemo
         item { Header(f.customer) { navigator.open(CustomerKit.path(f.customer.id, "/edit")) } }
         // Staff see the customer and their documents, never what they spent or owe (docs/decisions.md#staff-see-no-money).
         if (owner) item { OwedCard(f.owing) }
+        // Store credit held for them (store_credits), with the rate they were promised.
+        item {
+            val credits = erp.app.ui.rememberOpenCredits(f.customer.id)
+            if (credits.isNotEmpty()) androidx.compose.foundation.layout.Column(verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp)) {
+                credits.forEach { erp.app.ui.StoreCreditCard(it) }
+            }
+        }
         item { InvoicesSection(f.invoices, owner, onGiveBack) { navigator.open(CustomerKit.place("/invoices/", it)) } }
         item { OrdersSection(f.orders, owner) { navigator.open(CustomerKit.place("/orders/", it)) } }
         item { RepairsSection(f.repairs) { navigator.open(CustomerKit.place("/repairs?id=", it)) } }

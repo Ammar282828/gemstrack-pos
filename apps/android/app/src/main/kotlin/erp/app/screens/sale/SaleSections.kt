@@ -149,6 +149,25 @@ internal fun CustomerSection(s: SaleFormState, f: SaleFigures, d: SaleData) {
             recent = { RecentCustomers.recent(d.invoices, d.orders, d.customers) },
         )
         SmallPrint(customerNote(s, f))
+        // Their store credit, once picked (store-credit-notice.tsx): Use it holds the rate (never written back as the
+        // shop's) and puts the credit on the bill as its exchange line.
+        val credits = erp.app.ui.rememberOpenCredits(s.draft.customerId)
+        if (credits.isNotEmpty()) {
+            val said = erp.app.ui.LocalNoteState.current
+            credits.forEach { st ->
+                erp.app.ui.StoreCreditCard(
+                    st,
+                    onUse = {
+                        val before = s.draft.copy()
+                        var held: Map<String, String> = emptyMap()
+                        s.update { held = erp.core.logic.StoreCredits.applyToSale(it, st) }
+                        if (held.isNotEmpty()) SaleStore.hold(held, before)
+                        said.show(erp.app.ui.Note("Store credit on this sale", erp.core.logic.StoreCredits.usedNote(st)))
+                    },
+                    used = erp.core.logic.StoreCredits.onBill(s.draft.exchanges.map { it.description }, st.credit),
+                )
+            }
+        }
     }
 }
 

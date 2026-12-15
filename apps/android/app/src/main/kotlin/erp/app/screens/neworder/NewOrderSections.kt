@@ -109,6 +109,23 @@ internal fun CustomerSection(
             )
         }
         numberMatch?.let { NoteRow("This number is ${it.name}'s: the order goes to them.", Symbols.PersonSearch) }
+        // Their store credit, once picked (store-credit-notice.tsx): Use it holds the rate and puts the credit on the order.
+        val credits = erp.app.ui.rememberOpenCredits(d.customerId.ifEmpty { null })
+        if (credits.isNotEmpty()) {
+            val said = erp.app.ui.LocalNoteState.current
+            Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                credits.forEach { st ->
+                    erp.app.ui.StoreCreditCard(
+                        st,
+                        onUse = {
+                            holder.edit { erp.core.logic.StoreCredits.applyToOrder(this, st) }
+                            said.show(erp.app.ui.Note("Store credit on this order", erp.core.logic.StoreCredits.usedNote(st)))
+                        },
+                        used = erp.core.logic.StoreCredits.onBill(d.exchanges.map { it.description }, st.credit),
+                    )
+                }
+            }
+        }
         PickerRow(
             "How they found us", d.source,
             listOf("" to "Not specified") + NewOrderWords.sources.map { it.id to it.label },

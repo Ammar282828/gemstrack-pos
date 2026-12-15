@@ -68,6 +68,7 @@ internal object ModelRegistry {
         Registry.register(HisaabEntry::class, HisaabEntry)
         Registry.register(Product::class, Product)
         Registry.register(Repair::class, Repair)
+        Registry.register(erp.core.models.StoreCredit::class, erp.core.models.StoreCredit)
         Registry.register(RepairPiece::class, RepairPiece)
         Registry.register(RepairPayment::class, RepairPayment)
         Registry.register(Settings::class, Settings)

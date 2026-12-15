@@ -34,6 +34,8 @@ object Collections {
     const val voiceAliases = "voice_aliases"
     const val karigarJobs = "karigar_jobs"
     const val repairs = "repairs"
+    /** Store credit with a held rate (src/lib/store-credit.ts). */
+    const val storeCredits = "store_credits"
 
     /** Photos of an order's pieces, one document each (lib/order-photos.ts); they no longer ride in the order. */
     const val orderPhotos = "order_photos"

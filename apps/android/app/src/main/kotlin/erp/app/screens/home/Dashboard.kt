@@ -101,6 +101,8 @@ fun Dashboard() {
     val karigarJobs = rememberShelfStatus(book.karigarJobs)
     val repairs = rememberShelfStatus(book.repairs)
     val settings by rememberSingle(book.settings)
+    // Store credit held for customers coming back (owners only; empty for staff).
+    val credits = erp.app.ui.rememberCreditStates()
     LaunchedEffect(owner) {
         if (owner) {
             book.hisaab.need()
@@ -144,14 +146,14 @@ fun Dashboard() {
     val minute = now.epochSecond / 60
     val figures by produceState<DashFigures?>(
         null, ready, orders.revision, invoices.revision, revenueRev, expensesRev, karigars.revision, karigarJobs.revision,
-        repairs.revision, customers.revision, hisaabRev, minute,
+        repairs.revision, customers.revision, hisaabRev, minute, credits,
     ) {
         if (!ready) return@produceState
         val at = now
         value = withContext(Dispatchers.Default) {
             DashFigures(
                 at, orders.items, invoices.items, revenue, expenses, karigars.items, karigarJobs.items,
-                repairs.items, customers.items, hisaab,
+                repairs.items, customers.items, hisaab, credits,
             )
         }
     }

@@ -9,6 +9,7 @@ import erp.core.Registry
 import erp.core.models.AdditionalRevenue
 import erp.core.models.Collections
 import erp.core.models.Customer
+import erp.core.models.StoreCredit
 import erp.core.models.Expense
 import erp.core.models.GivenItem
 import erp.core.models.HisaabEntry
@@ -63,10 +64,12 @@ class Book private constructor(val business: Business) {
     val givenItems = shelf<GivenItem>(Collections.givenItems, { it.id }, Sort.descending { it.date })
     val karigarJobs = shelf<KarigarJob>(Collections.karigarJobs, { it.id }, Sort.descending { it.id })
     val karigarBatches = shelf<KarigarBatch>(Collections.karigarBatches, { it.id }, Sort.descending { it.startDate })
+    /** Store credit with a held rate (store-credit.ts): read by owners only (staff have no reach to it). */
+    val storeCredits = shelf<StoreCredit>(Collections.storeCredits, { it.id }, Sort.descending { it.givenOn })
     val settings = Single(Collections.settings, Collections.globalSettingsDoc, Registry.decoder(Settings::class), this)
 
     private val all: List<Resettable> =
-        listOf(orders, invoices, customers, karigars, hisaab, expenses, revenue, products, repairs, givenItems, karigarJobs, karigarBatches, settings)
+        listOf(orders, invoices, customers, karigars, hisaab, expenses, revenue, products, repairs, givenItems, karigarJobs, karigarBatches, storeCredits, settings)
 
     private inline fun <reified T : Any> shelf(name: String, noinline id: (T) -> String, sort: Comparator<T>) =
         Shelf(name, Registry.decoder(T::class), id, sort, this)

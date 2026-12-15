@@ -267,10 +267,21 @@ class DashDue(
     val amount: Double,
     val timing: OrderTiming,
     val promisedDate: String?,
+    /** A store credit held for the customer (store_credits), dated by the day they said they would come. */
+    val credit: Boolean = false,
+    /** A store credit's held rate ("21k at 30,000/g"). */
+    val note: String? = null,
 ) {
     val isLate: Boolean get() = timing.state == PromiseState.late
 
-    val refLine: String get() = if (isRepair) "Repair · $ref" else ref
+    val refLine: String get() = when {
+        isRepair -> "Repair · $ref"
+        credit -> "Store credit · $ref" + (note?.let { " · $it" } ?: "")
+        else -> ref
+    }
+
+    /** "order", "repair" or "store credit": what the promise is, for "Ali's … is late". */
+    val what: String get() = if (isRepair) "repair" else if (credit) "store credit" else "order"
 
     /** "3 days late", "due today", "Fri 9 Oct", "no date". */
     fun whenText(now: Instant): String {
@@ -333,6 +344,8 @@ class DashFigures(
     repairs: List<Repair>,
     customers: List<Customer>,
     hisaab: List<HisaabEntry>,
+    /** Store credit held for customers who are coming back (store_credits; owners only). */
+    credits: List<erp.core.logic.StoreCredits.State> = emptyList(),
 ) {
     // The four headline figures.
     var todayRevenue = 0.0; private set
@@ -386,7 +399,7 @@ class DashFigures(
         gatherRevenue(orders, invoices, revenues, expenses, repairs)
         gatherOwed(invoices, hisaab)
         gatherBench(orders, karigarJobs, liveKarigars, invoices)
-        gatherDue(orders, repairs)
+        gatherDue(orders, repairs, credits)
         occasions = DashOccasions.upcoming(customers, now)
         recentInvoices = invoices.take(12)
     }
@@ -495,7 +508,7 @@ class DashFigures(
         unassignedJobs = active.filter { it.isUnassigned }
     }
 
-    private fun gatherDue(orders: List<Order>, repairs: List<Repair>) {
+    private fun gatherDue(orders: List<Order>, repairs: List<Repair>, credits: List<erp.core.logic.StoreCredits.State>) {
         val list = ArrayList<DashDue>()
         // Open orders; an online order waiting for its transfer is owed nothing yet.
         for (o in orders) {
@@ -506,6 +519,20 @@ class DashFigures(
         for (r in repairs) {
             if (r.status != RepairStatus.received) continue
             list += DashDue("r" + r.id, DashPath.repair(r.id), true, r.id, DashText.name(r.customerName), DashRules.repairTotal(r), repairTiming(r, now), r.promisedDate)
+        }
+        // Store credit held for a customer who is coming back, by the day they said they would (store-credit.ts).
+        for (s in credits) {
+            if (!s.open) continue
+            val c = s.credit
+            val timing = orderTiming(Order.fromMap(buildMap {
+                put("id", c.id); put("createdAt", c.givenOn); put("status", "In Progress")
+                c.comeAfter?.let { put("promisedDate", it) }
+            }), now)
+            list += DashDue(
+                "c" + c.id, "/customers/" + java.net.URLEncoder.encode(c.customerId, "UTF-8").replace("+", "%20"), false, c.fromInvoiceId,
+                DashText.name(c.customerName), s.left, timing, c.comeAfter,
+                credit = true, note = erp.core.logic.StoreCredits.heldRatesLine(c).ifEmpty { null },
+            )
         }
         due = list.sortedWith(DashDue::before)
 
@@ -556,7 +583,7 @@ class DashFigures(
         val worst = late.firstOrNull()
         if (worst != null) {
             if (late.size == 1) {
-                add(worst.path, DashNeed.Tone.danger, "${worst.customer}’s ${if (worst.isRepair) "repair" else "order"} is late", timingLabel(worst.timing), kind = DashNeed.Kind.late)
+                add(worst.path, DashNeed.Tone.danger, "${worst.customer}’s ${worst.what} is late", timingLabel(worst.timing), kind = DashNeed.Kind.late)
             } else {
                 add(worst.path, DashNeed.Tone.danger, "${late.size} promises past their date", "Longest: ${worst.customer}, ${timingLabel(worst.timing)}", kind = DashNeed.Kind.late)
             }
