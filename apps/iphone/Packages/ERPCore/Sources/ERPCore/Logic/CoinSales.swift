@@ -63,7 +63,7 @@ public func splitAllCoinSales(_ invoices: [Invoice]) -> (jewellery: [Invoice], c
 public func summariseCoins(_ coinInvoices: [Invoice]) -> CoinSummary {
     var coins = 0.0, grams = 0.0, revenue = 0.0, outstanding = 0.0
     var bills = 0
-    for inv in coinInvoices where inv.status != .refunded {
+    for inv in coinInvoices where isSale(inv) {
         bills += 1
         revenue += invoiceSaleValue(inv)
         outstanding += max(0, inv.balanceDue.isNaN ? 0 : inv.balanceDue)

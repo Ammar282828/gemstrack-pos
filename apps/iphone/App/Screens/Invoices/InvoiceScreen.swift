@@ -122,6 +122,10 @@ struct InvoiceScreen: View {
             // The receipt and the quick row carry their own surface; the rest sit on the house's cards.
             heroSection(inv)
             quickSection(inv)
+            // A credit held from this invoice: the bill stands as it was, the pieces are back, the money is held.
+            Section { CreditFromInvoiceNotice(invoiceId: inv.id) }
+                .listRowInsets(EdgeInsets(top: 4, leading: 16, bottom: 4, trailing: 16))
+                .listRowBackground(Color.clear)
         } right: {
             Group {
                 piecesSection(inv)

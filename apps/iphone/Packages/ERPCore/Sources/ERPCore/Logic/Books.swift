@@ -414,7 +414,7 @@ func prepareBooks(_ input: BooksInput, _ opts: BooksOptions) -> BooksPrepared {
     }
     func dated(_ list: [Invoice]) -> [Dated<Invoice>] {
         var out: [Dated<Invoice>] = []
-        for inv in list where !inv.createdAt.isEmpty && inv.status != .refunded {
+        for inv in list where !inv.createdAt.isEmpty && isSale(inv) {
             let r = revenueTime(inv)
             if r.t != nil { out.append(Dated(item: inv, t: r.t, date: r.date)) }
         }
@@ -429,7 +429,7 @@ func prepareBooks(_ input: BooksInput, _ opts: BooksOptions) -> BooksPrepared {
         if let prev = firstSale[key], prev <= t { return }
         firstSale[key] = t
     }
-    for inv in input.invoices where !inv.createdAt.isEmpty && inv.status != .refunded {
+    for inv in input.invoices where !inv.createdAt.isEmpty && isSale(inv) {
         seen(saleCustomerKey(inv, currentName: nameOf), revenueTime(inv).t)
     }
     for o in input.orders where bookedAsSale(o) {

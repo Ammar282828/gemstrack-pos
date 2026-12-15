@@ -41,9 +41,11 @@ final class Book {
     let givenItems = Shelf<GivenItem>(Collections.givenItems) { $0.date > $1.date }
     let karigarJobs = Shelf<KarigarJob>(Collections.karigarJobs) { $0.id > $1.id }
     let karigarBatches = Shelf<KarigarBatch>(Collections.karigarBatches) { $0.startDate > $1.startDate }
+    /// Owners only (not on staff's server list): StoreCreditNotice asks for it for an owner alone.
+    let storeCredits = Shelf<StoreCredit>(Collections.storeCredits) { $0.givenOn < $1.givenOn }
     let settings = Single<Settings>(Collections.settings, Collections.globalSettingsDoc)
 
-    private var all: [any Resettable] { [orders, invoices, customers, karigars, hisaab, expenses, revenue, products, repairs, givenItems, karigarJobs, karigarBatches, settings] }
+    private var all: [any Resettable] { [orders, invoices, customers, karigars, hisaab, expenses, revenue, products, repairs, givenItems, karigarJobs, karigarBatches, storeCredits, settings] }
 
     /// Who is reading, once the ERP has said (Session.loadMe). Shelves already filled for someone
     /// else start again.

@@ -109,7 +109,7 @@ public enum Overheads {
         var out: [String: OverheadRevenue] = [:]
 
         for inv in invoices {
-            if inv.createdAt.isEmpty || inv.status == .refunded { continue }
+            if inv.createdAt.isEmpty || !isSale(inv) { continue }
             let fromOrder = JS.has(inv.sourceOrderId) ? byId[inv.sourceOrderId ?? ""]?.createdAt : nil
             let dated = JS.has(fromOrder) ? (fromOrder ?? "") : inv.createdAt
             guard let d = JS.parseISO(dated) else { continue }

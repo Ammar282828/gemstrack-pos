@@ -30,11 +30,44 @@ extension SaleForm {
                 type: { draft.typeName($0) },
                 pick: { pickCustomer($0) }
             )
+            // Their store credit (decision "Store credit"): Use it holds the rate and takes it off the bill.
+            StoreCreditNotice(customerId: draft.customerId, onUse: { useStoreCredit($0) }, usedIds: creditsOnBill)
         } header: {
             LedgerHeading(title: "Customer")
         } footer: {
             Text(customerNote(f))
         }
+    }
+
+    /// The credits this sale already carries as an exchange line.
+    var creditsOnBill: Set<String> {
+        Set(StoreCredits.open(for: draft.customerId, book: book)
+            .filter { s in draft.exchanges.contains { spendsCredit($0.description, s.credit.fromInvoiceId) } }
+            .map(\.credit.id))
+    }
+
+    /// A customer's store credit onto this sale (web sale-page.tsx applyStoreCredit): the rate they were promised into its
+    /// box, held so it is never written back as the shop's rate (SaleScanHeld), and what is left of the credit as the
+    /// bill's exchange line, `Store credit · INV-…` (not a payment: that money came in the day it was paid).
+    func useStoreCredit(_ s: CreditState) {
+        PendingTyping.flush()
+        var held: [String: String] = [:]
+        for h in heldRateEntries(s.credit.rates) {
+            let text = String(format: "%.2f", h.rate)
+            draft.rates[h.box.rawValue] = text
+            held[h.box.rawValue] = text
+        }
+        if !held.isEmpty { SaleScanHeld.hold(held, before: draft) }
+        if !draft.exchanges.contains(where: { spendsCredit($0.description, s.credit.fromInvoiceId) }) {
+            var rows = draft.exchanges.filter { !$0.isBlank }
+            var row = SaleExchangeRow.blank()
+            row.description = creditLineDescription(s.credit.fromInvoiceId)
+            row.value = PaymentText.field(s.left)
+            row.valueTyped = true
+            rows.append(row)
+            draft.exchanges = rows
+        }
+        ratesNote = StoreCredits.usedNote(s, bill: "sale")
     }
 
     // MARK: 2. Pieces

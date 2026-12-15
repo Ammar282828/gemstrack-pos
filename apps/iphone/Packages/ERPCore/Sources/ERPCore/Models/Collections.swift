@@ -29,6 +29,8 @@ public enum Collections {
     public static let voiceAliases = "voice_aliases"
     public static let karigarJobs = "karigar_jobs"
     public static let repairs = "repairs"
+    /// A returned piece's money held for a named customer, with the rate they were promised (lib/store-credit.ts).
+    public static let storeCredits = "store_credits"
 
     /// Photos of an order's pieces, one document each (lib/order-photos.ts); they no longer ride in the order.
     public static let orderPhotos = "order_photos"

@@ -207,7 +207,7 @@ extension AnaFigures {
         let split = AnaCoins.splitAll(books.invoices)
 
         let inRange: (Invoice) -> Bool = { (inv: Invoice) -> Bool in
-            if inv.status == .refunded { return false }
+            if !isSale(inv) { return false }
             return range == nil || (!inv.createdAt.isEmpty && scope.has(revenueDate(inv)))
         }
         let filteredInvoices = split.jewellery.filter(inRange)
@@ -557,7 +557,7 @@ enum AnaBreakdown {
     static func invoices(_ books: AnaBooks, range: AnaRange?) -> [Invoice] {
         let scope = AnaScope(range: range)
         return books.invoices.filter { (inv: Invoice) -> Bool in
-            if inv.status == .refunded { return false }
+            if !isSale(inv) { return false }
             return range == nil || (!inv.createdAt.isEmpty && scope.has(inv.createdAt))
         }
     }
@@ -751,7 +751,7 @@ extension AnaHistory {
             buckets[key] = cur
         }
 
-        for inv in split.jewellery where inv.status != .refunded && !inv.createdAt.isEmpty {
+        for inv in split.jewellery where isSale(inv) && !inv.createdAt.isEmpty {
             let date = AnaRules.revenueDate(inv, ordersById)
             guard let d = AnaDate.parseISO(date) else { continue }
             let value = invoiceSaleValue(inv)

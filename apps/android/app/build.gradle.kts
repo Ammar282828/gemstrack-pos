@@ -162,8 +162,8 @@ android {
     defaultConfig {
         minSdk = 26
         targetSdk = 37
-        versionCode = 23 // above the interim web app (apps/android-twa, 1), so this installs over it
-        versionName = "0.5.9"
+        versionCode = 24 // above the interim web app (apps/android-twa, 1), so this installs over it
+        versionName = "0.5.10"
     }
 
     buildFeatures {
