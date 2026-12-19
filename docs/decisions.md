@@ -792,6 +792,14 @@ Now the data says it: a web sale that has left the shop (Shopify `fulfilled`, or
 and once a day over every Shopify invoice (`tickShippedShopifyPieces`, the queue tick; `shopify_sync/workshop-shipped`). The
 karigar's name is kept. Cancelled or returned sales are left as they are. No app change: the three Workshops read the tick.
 
+
+**ERP orders on Shopify never message the customer** (2026-12-19, owner: "they CANNOT get a message from the pos because of
+automatic shopify number"). An invoice or order the ERP sends to Shopify (tags `pos-import` / `pos-order`, `pos-inv-<id>`) goes
+with receipts off; the ERP's WhatsApp flow and the import skip it by tag (and by source: never `web`). Fulfilling one — the ERP's
+TCS booking, /api/shopify/fulfill — never notifies the customer, whatever was asked (`fulfilShopifyOrder` reads the tags first; if
+they can't be read, no one is notified). Pushed by hand that day: INV-000532 → #1530, INV-000546 → #1531, INV-000547 → #1532,
+with no customer, email or order phone (#1530's shipping address carries the number, as Shopify requires one to edit it).
+
 ### Shopify orders to Uzair
 
 - **Every Shopify order's pieces go to one karigar** (owner, 2026-11-14: "assign all shopify orders to uzair automatically";

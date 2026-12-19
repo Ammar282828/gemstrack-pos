@@ -10,6 +10,7 @@
  */
 import { adminDb } from '@/lib/firebase-admin';
 import { getShopifyCredentials, shopifyRequest } from '@/app/api/shopify/_lib';
+import { isPosPushedOrder } from '@/lib/shopify-mirror';
 
 export interface FulfillmentOrder {
   id: number;
@@ -42,6 +43,13 @@ export async function fulfilShopifyOrder(
 ): Promise<FulfilResult> {
   const { shop, token } = await getShopifyCredentials(adminDb);
   const id = String(shopifyOrderId);
+  // An order the ERP sent to Shopify (pos-order / pos-import) is the shop's own customer, sent there only to carry a
+  // parcel: Shopify never messages them about it, whatever the booking asked (owner, 2026-12-19: "they CANNOT get a
+  // message"). Read the tags first; if they can't be read, notify no one.
+  if (opts.notifyCustomer) {
+    const tagged = await shopifyRequest(shop, token, 'GET', `/orders/${id}.json?fields=id,tags`).catch(() => null);
+    if (!tagged?.order || isPosPushedOrder(tagged.order)) opts = { ...opts, notifyCustomer: false };
+  }
   const t = opts.tracking;
   const info = t?.number ? { number: String(t.number), ...(t.company ? { company: String(t.company) } : {}), ...(t.url ? { url: String(t.url) } : {}) } : null;
   const open = await openFulfillmentOrders(shop, token, id);
