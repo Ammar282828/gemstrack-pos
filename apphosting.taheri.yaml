@@ -66,21 +66,21 @@ env:
   # Who may use Taheri's ERP (owner, 2026-09-30: "taheri being open to all is a bit dangerous,
   # enable taheri on these gmails"). OWNER_EMAILS is what the ERP reads (store-config.ts): the
   # backend's console override of ALLOWED_EMAILS (potatomasta501 + minakhalid00) beats this file
-  # and can't be edited from here. firestore.rules lists the same four — change both together.
+  # and can't be edited from here. firestore.rules lists the same five — change both together.
   - variable: NEXT_PUBLIC_STORE_OWNER_EMAILS
-    value: "potatomasta501@gmail.com,mmurtaza1970@gmail.com,unknownuser80@gmail.com,hmurtaza55@gmail.com"
+    value: "potatomasta501@gmail.com,mmurtaza1970@gmail.com,unknownuser80@gmail.com,hmurtaza55@gmail.com,mmpk1966@gmail.com"
     availability:
       - BUILD
       - RUNTIME
   - variable: NEXT_PUBLIC_STORE_ALLOWED_EMAILS
-    value: "potatomasta501@gmail.com,mmurtaza1970@gmail.com,unknownuser80@gmail.com,hmurtaza55@gmail.com"
+    value: "potatomasta501@gmail.com,mmurtaza1970@gmail.com,unknownuser80@gmail.com,hmurtaza55@gmail.com,mmpk1966@gmail.com"
     availability:
       - BUILD
       - RUNTIME
   # Who each account is at the counter: "Taken by" on new work and the Orders, Invoices and
-  # Workshop filters start on them (lib/people.ts). Mohammad has no account yet (the owner, 2026-09-30).
+  # Workshop filters start on them (lib/people.ts). Mohammad: mmpk1966@gmail.com, an owner (the owner, 2026-12-22).
   - variable: NEXT_PUBLIC_STORE_PEOPLE
-    value: "potatomasta501@gmail.com=Ammar,unknownuser80@gmail.com=Mansoor,mmurtaza1970@gmail.com=Murtaza,hmurtaza55@gmail.com=Huzaifa"
+    value: "potatomasta501@gmail.com=Ammar,unknownuser80@gmail.com=Mansoor,mmurtaza1970@gmail.com=Murtaza,hmurtaza55@gmail.com=Huzaifa,mmpk1966@gmail.com=Mohammad"
     availability:
       - BUILD
       - RUNTIME

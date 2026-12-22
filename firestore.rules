@@ -16,7 +16,7 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    // Shop owners — full access to everything. The same four accounts as
+    // Shop owners — full access to everything. The same five accounts as
     // NEXT_PUBLIC_STORE_OWNER_EMAILS in apphosting.taheri.yaml (the owner, 2026-09-30);
     // change both together. Google-verified addresses only.
     function isOwner() {
@@ -26,7 +26,8 @@ service cloud.firestore {
           'potatomasta501@gmail.com',
           'mmurtaza1970@gmail.com',
           'unknownuser80@gmail.com',
-          'hmurtaza55@gmail.com'
+          'hmurtaza55@gmail.com',
+          'mmpk1966@gmail.com'
         ];
     }
 
