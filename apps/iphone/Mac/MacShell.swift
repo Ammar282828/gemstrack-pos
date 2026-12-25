@@ -302,12 +302,7 @@ struct MacShell: View {
                 Self.launchRestored = true
                 if let s = model.selection, s != "/", s != Self.searchID {
                     UserDefaults.standard.set(s, forKey: Self.reopeningKey)
-                    Task { @MainActor in
-                        try? await Task.sleep(for: .seconds(8))
-                        if UserDefaults.standard.string(forKey: Self.reopeningKey) == s {
-                            UserDefaults.standard.removeObject(forKey: Self.reopeningKey)
-                        }
-                    }
+                    Task { @MainActor in await Self.forgetReopening(s) }
                 }
             }
             // A role with no Today (marketing) opens on its first place, never on a dashboard of books it may not see.
@@ -329,6 +324,16 @@ struct MacShell: View {
                 book.revenue.need()
             }
         }
+    }
+
+    /// The place reopened at launch has stood for 8 s: it did not take the app down. A function of its own with its types
+    /// said: inside the body's closure the type checker gave up on the comparison (every Mac release from 2026-11-28 to 12-15).
+    @MainActor
+    private static func forgetReopening(_ place: String) async {
+        try? await Task.sleep(for: .seconds(8))
+        let noted: String? = UserDefaults.standard.string(forKey: reopeningKey)
+        guard let noted, noted == place else { return }
+        UserDefaults.standard.removeObject(forKey: reopeningKey)
     }
 
     /// The sidebar's head: New Sale and New Order for those who sell, Search for everyone.

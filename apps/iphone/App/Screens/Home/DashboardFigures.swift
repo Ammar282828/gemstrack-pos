@@ -149,7 +149,6 @@ enum DashPath {
     static func customer(_ id: String) -> String { item("/customers/", id) }
     // The ERP opens a repair on its list page (/repairs?id=); there is no /repairs/<id>.
     static func repair(_ id: String) -> String { item("/repairs?id=", id) }
-    static func customer(_ id: String) -> String { item("/customers/", id) }
     static func karigar(_ id: String) -> String { item("/karigars/", id) }
 }
 
