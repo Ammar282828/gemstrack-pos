@@ -254,9 +254,9 @@ export default function ExpensesPage() {
             {PERIODS.map(p => <SelectItem key={p.id} value={p.id}>{p.label}</SelectItem>)}
           </SelectContent>
         </Select>
-        {/* "v2": the list is per house since 2026-09-25, and a device's Recent should not keep
+        {/* "v3": House of Mina's list was rebuilt on 2026-12-25, and a device's Recent should not keep
             offering a category this shop no longer uses. */}
-        <Select value={categoryFilter} onValueChange={setCategoryFilter} recentsKey="expense-category-v2">
+        <Select value={categoryFilter} onValueChange={setCategoryFilter} recentsKey="expense-category-v3">
           <SelectTrigger className="w-full sm:w-40"><SelectValue placeholder="All categories" /></SelectTrigger>
           <SelectContent>
             <SelectItem value="All">All categories</SelectItem>

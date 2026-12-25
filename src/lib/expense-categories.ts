@@ -3,7 +3,7 @@
  *
  * A difference between the houses, so a variable (CLAUDE.md, "every difference is a variable"):
  * Taheri's list is the default; House of Mina's own — worked out from all its past expenses,
- * the owner's ask of 2026-09-25 — is NEXT_PUBLIC_STORE_EXPENSE_CATEGORIES in apphosting.mina.yaml,
+ * the owner's ask of 2026-09-25, rebuilt 2026-12-25 — is NEXT_PUBLIC_STORE_EXPENSE_CATEGORIES in apphosting.mina.yaml,
  * comma-separated (so no commas in a name).
  *
  * Whatever the list, two names are always in it because lib/partnership.ts reads them by name:

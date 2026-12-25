@@ -140,7 +140,7 @@ export function chargeExpenses(parcels: TcsParcel[], now: Date): { id: string; d
     return {
       id: `tcs-charges-${month}`,
       date: (last.getTime() > now.getTime() ? now : last).toISOString(),
-      category: 'Courier & Delivery',
+      category: 'Courier & Transport',
       description: costDescription(month, t.n, t),
       amount: Math.round(t.total),
       paidBy: 'business' as const,

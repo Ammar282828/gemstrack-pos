@@ -193,8 +193,9 @@ env:
     availability:
       - BUILD
       - RUNTIME
-  # Mina's own expense categories (lib/expense-categories.ts), worked out from all 379 of its
-  # expenses on 2026-09-25 at the owner's ask. Comma-separated, so no commas in a name.
+  # Mina's own expense categories (lib/expense-categories.ts), rebuilt on 2026-12-25 at the owner's ask ("a lot of it is
+  # redundant"): 18 names to 12, goods first, then running costs. Comma-separated, so no commas in a name. Payment Fees,
+  # Courier & Transport and Software & Subscriptions are also written by the server (Safepay, TCS, Shopify bills).
   # Partner Drawings, Partner Salary and Other are always added by the code.
   # The name at the front of every WhatsApp alert to the owner, who gets both houses'
   # (lib/notify-label.ts; Taheri's default is "Taheri POS").
@@ -204,10 +205,11 @@ env:
       - BUILD
       - RUNTIME
   - variable: NEXT_PUBLIC_STORE_EXPENSE_CATEGORIES
-    value: "Stock & Karigars,Custom Orders,Stones & Pearls,Plating & Finishing,Packaging & Display,Rent,Salaries,Utilities,Shop Setup & Repairs,Marketing,Ad Spend,Photoshoots & Models,Pop-ups & Exhibitions,Travel,Daily Expenses,Payment Fees,Courier & Delivery,Software & Subscriptions"
+    value: "Stock & Karigars,Stones & Pearls,Plating & Finishing,Packaging & Display,Staff Wages,Rent & Utilities,Shop Expenses,Marketing & Ads,Exhibitions,Courier & Transport,Software & Subscriptions,Payment Fees"
     availability:
       - BUILD
       - RUNTIME
+  # Custom Orders left the list on 2026-12-25 (it is Stock & Karigars now) but stays a goods name, for one typed by hand.
   # Of those, the cost of the goods themselves, which the estimated profit's 40% already allows for: Analytics'
   # net profit takes off only the rest (lib/expense-categories.ts; owner, 2026-10-31: "why isnt net profit revenue -
   # expenses", net read -1.15 crore with these counted twice).

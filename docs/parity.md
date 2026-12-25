@@ -151,6 +151,7 @@ screen: where the evidence was thin the row says "check" in *Where* and is marke
 
 | Feature | Web | iPhone | Android | Mac | Since | Where |
 |---|---|---|---|---|---|---|
+| House of Mina's rebuilt expense categories (12, was 18) in every expense picker and filter | ✓ | ✓ | ✓ | ✓ | 2026-12-25 | [Net profit](decisions.md#net-profit). The apps read the list from `/api/app/me` (`shop.expenseCategories`), so no app change; the goods names profit reads are unchanged |
 | Expenses (batches, partner salaries), Extra revenue | ✓ | ✓ | ✓ | ✓ | 2026-10 |  |
 | Overheads, Shareholders, Recently removed (behind the delete code) | ✓ | ✓ | ✓ | ✓ | 2026-10-09 | `Screens/Owner`, `screens/owner` |
 | Delete code on every delete | ✓ | ✓ | ✓ | ✓ | 2026-10 | [Delete code](decisions.md#delete-code) |

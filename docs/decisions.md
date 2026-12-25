@@ -1116,7 +1116,7 @@ balance below zero is the customer's credit (`lib/invoice-credit.ts`).
   ecom/api/authentication/token with username and password) gives `ecom/api/Payment/detail` per consignment: booking date, cn
   status, payment status (Y/N), amount paid, delivery charges, delivery and payment dates. `lib/tcs-payments.ts`: once a day the
   last 120 days are kept in `tcs_parcels/<cn>`, each booking month's charges become ONE expense `tcs-charges-<yyyy-mm>`
-  (Courier & Delivery), and the card in Settings → Integrations → TCS says what TCS has paid out and how many delivered parcels it
+  (Courier & Transport), and the card in Settings → Integrations → TCS says what TCS has paid out and how many delivered parcels it
   has not paid for. The five details are an owner's to enter there, sealed server-side in `app_private/tcs` (as Safepay's secret).
   Untested against TCS until the account is entered: the first save runs it and says what TCS answered.
 - **Booking, slips and tracking from the ERP** (owner, 2026-11-09: "make the shipping slips (cn bookings)… show me complete
@@ -1153,6 +1153,13 @@ balance below zero is the customer's credit (`lib/invoice-credit.ts`).
 
 ### Net profit
 
+- **House of Mina's expense categories, rebuilt** (owner, 2026-12-25: "a lot of it is redundant and not appropriate … more to the
+  point but professional"): 18 names to 12, plus the two partner names and Other. Rent + Utilities → Rent & Utilities;
+  Salaries → Staff Wages; Shop Setup & Repairs + Daily Expenses + Supplies → Shop Expenses; Marketing + Ad Spend +
+  Photoshoots & Models → Marketing & Ads; Pop-ups & Exhibitions → Exhibitions; Travel + Courier & Delivery → Courier &
+  Transport; Custom Orders → Stock & Karigars. The three goods names left are unchanged on purpose: profit reads them by name
+  on the web and in the installed apps. Every expense on file was moved to the new names; those from October were also given a
+  description as `Who – what`. The names and descriptions before are in Mina's Firestore, `app_private/expense-rename-2026-12-25`.
 - **Net profit is the estimated profit less the expenses** (owner, 2026-10-25: "Net profit 5.51 crore, 100.0% margin" beside
   an estimate of 55 lac). Revenue less expenses ignored what the goods cost. The margin is net ÷ revenue. Analytics'
   Overview tile and its yearly table (web `src/lib/analytics/net-profit.ts`, tested; iPhone `AnaNet`). The Home "Net"

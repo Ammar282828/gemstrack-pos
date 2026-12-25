@@ -11,7 +11,7 @@ type Status = { connected: boolean; booking?: boolean; payments?: boolean; origi
  * Settings → Integrations → TCS (owners), status only: the account is set on the server (POST /api/admin/integrations,
  * op setTcsCredentials; owner, 2026-11-09: nothing entered on the front end). With the Cash on Delivery set, orders are booked with TCS from the ERP, their
  * shipping slips printed and their parcels tracked (lib/tcs-cod.ts). With OCI Connect's client secret too, saving reads TCS
- * straight away: each month's courier charges become one expense (Courier & Delivery), and the card says what TCS has paid
+ * straight away: each month's courier charges become one expense (Courier & Transport), and the card says what TCS has paid
  * out and how many delivered parcels it has not paid for yet.
  */
 export function TcsSettings() {
@@ -30,7 +30,7 @@ export function TcsSettings() {
     <LedgerSection
       title="TCS"
       trailing={s === null ? undefined : <Pill tone={s.connected ? 'settled' : 'quiet'}>{s.connected ? 'Connected' : 'Not connected'}</Pill>}
-      footer="Set up on the server; nothing to enter here. Parcels are booked, their slips printed and tracked from each order; every parcel's cost and tax goes to Expenses under Courier & Delivery."
+      footer="Set up on the server; nothing to enter here. Parcels are booked, their slips printed and tracked from each order; every parcel's cost and tax goes to Expenses under Courier & Transport."
     >
       {s?.connected && (
         <p className="pt-3 text-ios-sub text-muted-foreground">
