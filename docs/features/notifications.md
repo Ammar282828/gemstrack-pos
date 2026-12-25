@@ -78,6 +78,16 @@ _Moved from CLAUDE.md on 2026-10-01 (the audit's Phase 6), word for word. CLAUDE
   Investments, and the wa.me links the app opens on a phone (sent by a person from their own WhatsApp; a link cannot carry a
   file). The website order's shop copy is a PDF to the alert numbers (it went to the shop's own line, which is the sender).
 
+### WhatsApp line down
+
+- (2026-12-25, owner: "build the alert"; both lines had been down four days before anyone was told): the five-minute tick
+  (`/api/website/post/queue/tick`) asks the gateway for the house's own line. Down for a quarter of an hour, every owner's phone gets a push,
+  "WhatsApp is down", with since when and why (phone needs linking, line not connecting, server not answering); again once a day while it
+  stays down; "WhatsApp is back" when it returns. A shorter drop is never mentioned. A push that reached nobody is tried again at the next tick.
+- It goes as an `orders` push, so a phone that has switched Orders off does not get it. The state is `app_private/whatsapp_watch`
+  (`downSince`, `alertedAt`). Rules in `lib/whatsapp-watch.ts`, the read and the push in `lib/whatsapp-watch-server.ts`.
+- What failed while it was down is not sent again by itself. The fix is in `ops/waha/README.md`.
+
 ### Not your own action
 
 - (2026-10-26, owner: "why is it sending notifications to the device that is using the app or causing the notification"): an event push (a sale, a payment, an order, an order finished or cancelled) leaves out

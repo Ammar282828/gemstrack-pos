@@ -19,6 +19,8 @@
  * told when a hold has ended).
  * Once an hour it also keeps what Meta forgets for Insights — live stories' numbers and the day's
  * follower counts (lib/social-insights/snapshot.ts).
+ * It starts by asking whether the house's WhatsApp line is up, and tells the owners' phones when it is not
+ * (lib/whatsapp-watch.ts).
  * `?dry=1` answers what is due without sending anything.
  */
 
@@ -38,6 +40,7 @@ import { syncSafepayFees } from '@/lib/safepay-fees-server';
 import { syncShopifyBills } from '@/lib/shopify-bills-server';
 import { syncTcsPayments } from '@/lib/tcs-payments-server';
 import { catchUpShopifyDelivery, convertShopifyInvoicesToOrders, settlePaymentLinks, sweepShopifyOrders, tickShippedShopifyPieces, invoiceShippedShopifyOrders } from '@/lib/shopify-order-sweep';
+import { watchWhatsApp } from '@/lib/whatsapp-watch-server';
 import { shopifyKarigarBackfill } from '@/lib/shopify-karigar-server';
 
 export const dynamic = 'force-dynamic';
@@ -71,6 +74,9 @@ async function reports(dry: boolean) {
 export async function POST(req: NextRequest) {
   if (!isCronAuthorized(req, { strict: true })) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   const dry = req.nextUrl.searchParams.get('dry') === '1';
+  // The WhatsApp line: down a quarter of an hour, the owners' phones are told (lib/whatsapp-watch.ts). First, so nothing slow holds it up.
+  const whatsapp = dry ? null : await watchWhatsApp().catch(e => ({ error: e instanceof Error ? e.message : String(e) }));
+  if (whatsapp) console.warn('[queue/tick] whatsapp line', JSON.stringify(whatsapp));
   // The link page's reviews, read again every six hours (reviews-server.ts); never in the way.
   if (!dry) await refreshReviews().then(r => { if (r.status === 'failed') console.warn('[queue/tick] reviews:', r.error); }).catch(() => undefined);
   const onlineOrders = await online(dry);

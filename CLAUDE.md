@@ -230,6 +230,7 @@ One line each; the text is in `docs/decisions.md` and `docs/features/`. Add a ne
 
 **WhatsApp reports and the monthly PDF** (`docs/features/notifications.md`)
 - [WhatsApp reports](docs/features/notifications.md#whatsapp-reports) — `app_settings/global` by name; daily; [PDFs only](docs/features/notifications.md#pdfs-only)
+- [WhatsApp line down](docs/features/notifications.md#whatsapp-line-down) — the five-minute tick pushes to the owners when the line is down 15 minutes, daily while down, and when back (`lib/whatsapp-watch.ts`, 2026-12-25)
 - [Monthly PDF](docs/features/notifications.md#monthly-pdf) — Analytics' rules; Analytics → Monthly PDF, and the 1st by WhatsApp
 
 **Posts** (`docs/features/from-the-website.md`)
