@@ -44,6 +44,11 @@ restart first.
 the GOWS engine sometimes misses WAHA's fixed 10-second start window; Docker restarts it and the
 second start takes. The linked session survives (it lives in `/srv/waha/sessions`).
 
+**Both lines sit at `STARTING` with `gows.connected: false`** (2026-12-21 to 25): most likely WhatsApp has stopped accepting this WAHA
+version (its log says "Client outdated (405)"). Restarting the sessions or the container does not help; update WAHA, below. The linked phones
+survive it. Expect about ten minutes on this small VM: no answer while the image downloads, then Caddy's 502, then `WORKING`.
+2026.9.1 → 2026.11.1 fixed it. The owners' phones are told when a line is down 15 minutes (docs/features/notifications.md).
+
 **Update WAHA**: `gcloud compute ssh waha --zone us-central1-a --project gemstrack-pos --command
 "sudo google_metadata_script_runner startup"` — pulls the latest `gows` image and restarts.
 
